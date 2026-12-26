@@ -255,10 +255,21 @@ class Checker:
         for path in sorted((self.root / "curriculum/schemas").glob("*.json")):
             self.read_object(path.relative_to(self.root).as_posix())
         schema = json.dumps(self.read_object("curriculum/schemas/lesson.schema.json"))
+        minutes = re.search(r'"estimated_minutes": \{[^{}]*"minimum": (\d+), "maximum": (\d+)', schema)
+        verbs = re.search(r'"verb": \{[^{}]*"enum": \[([^\]]*)\]', schema)
+        if not minutes or not verbs:
+            self.fail("curriculum/schemas/lesson.schema.json must limit estimated_minutes and the objective verbs")
+            return
+        shortest, longest = map(int, minutes.groups())
         index = self.read("curriculum/curriculum.yaml")
         registry = self.read("curriculum/widgets/widget-registry.yaml")
         files = r"^\s*(?:source|lesson_schema|widget_registry|telemetry_schema):\s*[\"']?([^\s\"'#]+)"
         listed = {f"curriculum/{name}" for name in re.findall(files, index, re.M)}
+        lengths = {
+            f"curriculum/{lesson.get('source', '')}": lesson.get("duration_minutes", "")
+            for module in items(fields(index).get("modules", ""))
+            for lesson in map(fields, items(fields(module).get("lessons", "")))
+        }
         widgets = {
             widget.get("id", ""): re.findall(r"[\w-]+", widget.get("supported_interactions", ""))
             for widget in map(fields, items(fields(registry).get("widgets", "")))
@@ -279,6 +290,15 @@ class Checker:
             if rel not in lessons or not text.strip():
                 continue
             lesson = fields(re.sub(r"(?m)^\s*#.*\n", "", text))
+            about = fields(lesson.get("lesson", ""))
+            length = about.get("estimated_minutes", "")
+            if not (length.isdigit() and shortest <= int(length) <= longest):
+                self.fail(f"{rel}: estimated_minutes is {length!r}, expected {shortest} to {longest}")
+            if lengths.get(rel) != length:
+                self.fail(f"curriculum/curriculum.yaml: duration_minutes of {rel} is {lengths.get(rel)}, expected {length}")
+            for verb in [fields(goal).get("verb", "") for goal in items(about.get("objectives", ""))] or [""]:
+                if f'"{verb}"' not in verbs.group(1):
+                    self.fail(f"{rel}: objective verb {verb!r} is not one of {verbs.group(1)}")
             slides = [fields(slide) for slide in items(lesson.get("slides", ""))]
             found = [slide.get("id", "") for slide in slides]
             if found != SLIDES:

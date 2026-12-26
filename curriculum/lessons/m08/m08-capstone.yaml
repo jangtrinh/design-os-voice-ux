@@ -5,10 +5,10 @@ lesson:
   module_id: m08
   title: "Healthcare Voice Agent: Clinical Triage & Appointment Booking"
   track: pro
-  estimated_minutes: 30
+  estimated_minutes: 20
   objectives:
     - id: obj-capstone-architecture
-      verb: architect
+      verb: apply
       concept: "End-to-end production architecture for a HIPAA-compliant medical triage voice agent"
     - id: obj-hard-fail-gates
       verb: decide

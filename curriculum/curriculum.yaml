@@ -199,7 +199,7 @@ modules:
         order: 1
         title: "Healthcare Voice Agent: Clinical Triage & Appointment Booking"
         source: lessons/m08/m08-capstone.yaml
-        duration_minutes: 30
+        duration_minutes: 20
         xp: 500
         prerequisites: [m07-l01]
 

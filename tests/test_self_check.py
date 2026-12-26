@@ -237,6 +237,21 @@ class SelfCheckTest(unittest.TestCase):
                 self.edit(LESSON, old, new)
                 self.assert_red("m03-l02.yaml l1: barge-in-simulator does not support")
 
+    def test_lesson_outside_the_limits_of_its_schema(self):
+        text = (self.repo / LESSON).read_text(encoding="utf-8")
+        for old, new, expected in (
+            ("estimated_minutes: 12", "estimated_minutes: 30", "estimated_minutes is '30', expected 3 to 20"),
+            ("estimated_minutes: 12", "estimated_minutes: soon", "estimated_minutes is 'soon'"),
+            ("estimated_minutes: 12", "estimated_minutes: 11", "duration_minutes of " + LESSON),
+            ("verb: explain", "verb: architect", "objective verb 'architect'"),
+            ("verb: explain", "verb: tun", "objective verb 'tun'"),
+            ("verb: explain", 'verb: ""', "objective verb ''"),
+        ):
+            with self.subTest(new):
+                (self.repo / LESSON).write_text(text, encoding="utf-8")
+                self.edit(LESSON, old, new)
+                self.assert_red("m03-l02.yaml", expected)
+
     def test_lesson_slides_may_start_at_the_margin(self):
         path = self.repo / LESSON
         head, rest = path.read_text(encoding="utf-8").split("slides:\n", 1)
