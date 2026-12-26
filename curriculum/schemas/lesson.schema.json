@@ -202,7 +202,16 @@
     },
     "player_state_machine": {
       "type": "object",
-      "required": ["initial", "states", "transitions"]
+      "required": ["initial", "states", "transitions"],
+      "properties": {
+        "transitions": {
+          "type": "array",
+          "contains": {
+            "required": ["from", "to"],
+            "properties": { "from": { "const": "feedback_incorrect" }, "to": { "const": "active" } }
+          }
+        }
+      }
     },
     "telemetry": {
       "type": "object",
@@ -228,7 +237,11 @@
           "properties": {
             "slide": { "const": "t4" },
             "required": { "const": true },
-            "minimum_score": { "type": "number", "minimum": 1 }
+            "minimum_score": {
+              "description": "Points for the answer itself. Hint penalties do not count here, only in minimum_ratio",
+              "type": "number",
+              "minimum": 1
+            }
           }
         }
       }

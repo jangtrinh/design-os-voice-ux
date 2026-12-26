@@ -92,3 +92,5 @@ curriculum/
 3. **Mandatory Graphic UI Visual**: Every slide must bind to a registered widget from `widgets/widget-registry.yaml`.
 4. **2-Tier Hint Ladder**: Every test slide has two hints: `1: Nudge` after the first wrong answer and `2: Strong clue`, sometimes the answer itself, after the second. Each hint has a penalty.
 5. **Pass Criteria**: Learners must achieve $\ge 80\%$ on tests and pass the `T4 Production Decision` to complete the lesson.
+
+After a wrong answer, the learner can try again. Hint penalties count only toward the 80%: a correct `T4` answer passes that slide even when it took more than one attempt.

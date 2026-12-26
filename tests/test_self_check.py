@@ -267,10 +267,20 @@ class SelfCheckTest(unittest.TestCase):
                 self.edit(LESSON, old, new)
                 self.assert_red("m03-l02.yaml t1: hints with a text have tiers")
 
+    def test_wrong_answer_that_cannot_be_retried(self):
+        text = (self.repo / LESSON).read_text(encoding="utf-8")
+        retry = "    - { from: feedback_incorrect, event: RETRY, to: active }\n"
+        for new in ("", "    #" + retry.lstrip(), retry.replace("active", "completed"), retry.replace("_incorrect", "_correct")):
+            with self.subTest(new):
+                (self.repo / LESSON).write_text(text, encoding="utf-8")
+                self.edit(LESSON, retry, new)
+                self.assert_red("m03-l02.yaml: a wrong answer must lead back")
+
     def test_lesson_slides_may_start_at_the_margin(self):
         path = self.repo / LESSON
         head, rest = path.read_text(encoding="utf-8").split("slides:\n", 1)
-        slides, tail = re.match(r"((?:(?: .*| *#.*)?\n)*)(.*)", rest, re.S).groups()
+        slides, tail = re.match(r"((?:(?: [^\n]*)?\n)*)(.*)", rest, re.S).groups()
+        self.assertTrue(tail.startswith("player_state_machine:\n  initial:"))
         path.write_text(head + "slides:\n\n" + re.sub(r"(?m)^  ", "", slides) + tail, encoding="utf-8")
         self.assertIn("\n- id: t4\n", path.read_text(encoding="utf-8"))
         result = self.run_check()
