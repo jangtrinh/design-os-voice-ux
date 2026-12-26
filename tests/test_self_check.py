@@ -137,6 +137,17 @@ class SelfCheckTest(unittest.TestCase):
         self.assert_red("dead link in CONTEXT.md: gone.md")
         self.assertNotIn("not-a-link.md", self.run_check().stderr)
 
+    def test_links_markdown_allows(self):
+        (self.repo / "docs/two words (draft).md").write_text("# Two words\n", encoding="utf-8")
+        with (self.repo / "docs/cookbook.md").open("a", encoding="utf-8") as handle:
+            handle.write(
+                "\n[a](<two words (draft).md>) [b](two%20words%20(draft).md) [c](../README.md \"Title\")\n"
+                "[d](#audit) [e](mailto:a@example.com) [f](../01-foundations/) [g]: ../CONTEXT.md\n"
+                "\n~~~md\n[h](example-only.md)\n~~~\n<!-- [i](old.md) -->\n"
+            )
+        result = self.run_check()
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
+
     def test_deleted_lesson(self):
         (self.repo / LESSON).unlink()
         self.assert_red("m03-l02.yaml")

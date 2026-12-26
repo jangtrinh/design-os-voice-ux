@@ -194,8 +194,10 @@ class Checker:
             paths += found
         for path in paths:
             rel = path.relative_to(self.root).as_posix()
-            text = re.sub(r"```.*?```|`[^`\n]*`", "", self.read(rel), flags=re.S)
-            links = re.findall(r"\]\(<?([^)\s>]+)", text) + re.findall(r"\b(?:href|src)=\"([^\"]+)\"", text)
+            text = re.sub(r"```.*?```|~~~.*?~~~|<!--.*?-->|`[^`\n]*`", "", self.read(rel), flags=re.S)
+            links = re.findall(r"\]\(\s*<([^>\n]+)>", text)
+            links += re.findall(r"\]\(\s*((?:[^()\s<]|\([^()\s]*\))+)", text)
+            links += re.findall(r"\b(?:href|src)=\"([^\"]+)\"", text)
             for link in links:
                 target = unquote(link.split("#")[0].split("?")[0])
                 if not target or re.match(r"[a-z][a-z0-9+.-]*:|//|\{", target, re.I):
