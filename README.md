@@ -227,6 +227,25 @@ design-os-voice-ux/
 
 ---
 
+## FAQ
+
+**Is this a voice library?**
+No. It is documentation with an agent skill. It gives you design rules, targets and a rubric, and there is no voice code to run.
+
+**How does it compare with hosted voice platforms?**
+A hosted platform runs your calls. This handbook runs nothing: it helps you design and audit an agent built on any platform.
+
+**Does it measure or score my agent?**
+No. You or your coding agent score it from evidence such as recordings, logs and transcripts, with the [audit rubric](03-AUDIT-RUBRIC.md).
+
+**Does it send any data?**
+No. The repository is documents and one offline Python check, and neither sends anything. See [`PRIVACY.md`](PRIVACY.md).
+
+**Can I use it in commercial work?**
+Yes, including paid client work. You may not resell it or offer a product that competes with it. See the [license](LICENSE).
+
+---
+
 ## DESIGN:OS Ecosystem
 
 `design-os-voice-ux` is one of the 13 source-available engines in the **`DESIGN:OS`** ecosystem:
