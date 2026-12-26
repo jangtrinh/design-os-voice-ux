@@ -100,6 +100,8 @@ class SelfCheckTest(unittest.TestCase):
         self.edit(".codex-plugin/plugin.json", "./skills/", "./README.md")
         self.edit(".codex-plugin/plugin.json", "./docs/images/cover.png", "./docs")
         self.assert_red("skills points to './README.md'", "interface.logo points to './docs'")
+        self.edit(".codex-plugin/plugin.json", '"skills": "./README.md"', '"skills": ""')
+        self.assert_red("skills points to ''")
 
     def test_codex_skills_folder_and_logo(self):
         self.edit(".codex-plugin/plugin.json", "./skills/", "./skilz/")
@@ -166,12 +168,21 @@ class SelfCheckTest(unittest.TestCase):
             )
         self.assert_red("gone-a.md", "gone-b.md", "/gone-c.md", "broken.md", "gone-e.md", "gone-f.png")
 
+    def test_dead_link_after_backticks_on_one_line(self):
+        with (self.repo / "CONTEXT.md").open("a", encoding="utf-8") as handle:
+            handle.write("\n```inline```\n\n[a](gone.md)\n\n```\n[b](example-only.md)\n```\n")
+        self.assert_red("gone.md")
+        self.assertNotIn("example-only.md", self.run_check().stderr)
+
     def test_links_markdown_allows(self):
-        (self.repo / "docs/two words (draft).md").write_text("# Two words\n", encoding="utf-8")
+        for name in ("two words (draft).md", "guide's.md"):
+            (self.repo / "docs" / name).write_text("# Page\n", encoding="utf-8")
         with (self.repo / "docs/cookbook.md").open("a", encoding="utf-8") as handle:
             handle.write(
                 "\n[a](<two words (draft).md>) [b](two%20words%20(draft).md) [c](../README.md \"Title\")\n"
-                "[d](#audit) [e](mailto:a@example.com) [f](../01-foundations/) [g]: ../CONTEXT.md\n"
+                "[d](#audit) [e](mailto:a@example.com) [f](../01-foundations/) [g] [n]\n"
+                "\n[g]: ../CONTEXT.md\n[n]: <two words (draft).md>\n"
+                "<a href=\"guide's.md\" data-src='placeholder'>o</a>\n"
                 "\n~~~md\n[h](example-only.md)\n~~~\n<!-- [i](old.md) -->\n"
                 "[j](/01-MANIFEST.md) ``[k](example-only.md)`` [^1]\n\n[^1]: note\n"
                 "\n````md\n```bash\n[l](example-only.md)\n```\n[m](example-only.md)\n````\n"
@@ -198,6 +209,29 @@ class SelfCheckTest(unittest.TestCase):
     def test_lesson_with_a_ninth_slide(self):
         self.edit(LESSON, "  - id: t4\n", "  - id: bonus\n    phase: test\n  - id: t4\n")
         self.assert_red("m03-l02.yaml", "bonus")
+
+    def test_lesson_values_are_compared_whole(self):
+        text = (self.repo / LESSON).read_text(encoding="utf-8")
+        for old, new in (
+            ("widget: waveform-endpointing", 'widget: ""'),
+            ("widget: waveform-endpointing", "widget: waveform-endpointing.v2"),
+            ("widget: waveform-endpointing", 'widget: "waveform-endpointing typo"'),
+            ("  - id: l1\n", '  - id: "l1 extra"\n'),
+            ("  - id: t4\n", '  - id: ""\n  - id: t4\n'),
+        ):
+            with self.subTest(new):
+                (self.repo / LESSON).write_text(text, encoding="utf-8")
+                self.edit(LESSON, old, new)
+                self.assert_red("m03-l02.yaml")
+
+    def test_lesson_slides_may_start_at_the_margin(self):
+        path = self.repo / LESSON
+        head, rest = path.read_text(encoding="utf-8").split("slides:\n", 1)
+        slides, tail = re.match(r"((?:(?: .*| *#.*)?\n)*)(.*)", rest, re.S).groups()
+        path.write_text(head + "slides:\n\n" + re.sub(r"(?m)^  ", "", slides) + tail, encoding="utf-8")
+        self.assertIn("\n- id: t4\n", path.read_text(encoding="utf-8"))
+        result = self.run_check()
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
 
     def test_lesson_yaml_may_quote_and_comment(self):
         self.edit(LESSON, "  - id: l1\n", '  - id: "l1"  # first\n')

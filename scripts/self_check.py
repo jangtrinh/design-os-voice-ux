@@ -65,16 +65,34 @@ DOCUMENT_FOLDERS = (
 MIRRORS = (("commands/doctor.md", "prompts/doctor.md"), ("llms.txt", "docs/llms.txt"))
 SLIDES = ["l1", "l2", "l3", "l4", "t1", "t2", "t3", "t4"]
 NOT_LINKS = (
-    r"(?ms)^[ \t>]*(`{3,}|~{3,})[^\n]*\n.*?^[ \t>]*\1[`~]*[ \t]*$",
+    r"(?ms)^[ \t>]*(`{3,}|~{3,})[^`\n]*\n.*?^[ \t>]*\1[`~]*[ \t]*$",
     r"(?s)<!--.*?-->",
     r"(?<!`)(`+)(?!`)[^\n]*?(?<!`)\1(?!`)",
 )
 LINKS = (
     r"\]\(\s*<([^>\n]+)>",
     r"\]\(\s*((?:[^()\s<]|\([^()\s]*\))+)",
-    r"(?m)^ {0,3}\[(?!\^)[^\]\n]+\]:\s*<?([^\s>]+)",
-    r"(?i)\b(?:href|src)\s*=\s*[\"']([^\"']+)[\"']",
+    r"(?m)^ {0,3}\[(?!\^)[^\]\n]+\]:\s*<([^>\n]+)>",
+    r"(?m)^ {0,3}\[(?!\^)[^\]\n]+\]:\s*([^\s<]\S*)",
+    r"(?i)(?<![\w-])(?:href|src)\s*=\s*\"([^\"\n]+)\"",
+    r"(?i)(?<![\w-])(?:href|src)\s*=\s*'([^'\n]+)'",
 )
+
+
+def scalar(raw: str) -> str:
+    """A one-line YAML value without its comment and quotes."""
+    value = re.sub(r"(^|\s)#.*", "", raw).strip()
+    return value[1:-1] if len(value) > 1 and value[0] == value[-1] and value[0] in "\"'" else value
+
+
+def slide_ids(text: str) -> list[str]:
+    block = re.search(r"(?ms)^slides:[^\n]*\n(.*?)(?=^[^\s#-]|\Z)", text)
+    entries = re.findall(r"(?m)^( *)- (.*)$", block.group(1)) if block else []
+    return [
+        scalar(value[3:]) if value.startswith("id:") else value
+        for indent, value in entries
+        if indent == entries[0][0]
+    ]
 
 
 class Checker:
@@ -144,16 +162,13 @@ class Checker:
             versions[rel] = str(data.get("version"))
             interface = data.get("interface")
             logo = interface.get("logo") if isinstance(interface, dict) else None
-            for key, value, kind in (
-                ("skills", data.get("skills"), Path.is_dir),
-                ("interface.logo", logo, Path.is_file),
+            for key, value, inside, wanted in (
+                ("skills", data.get("skills"), f"{SLUG}/SKILL.md", f"a folder that holds {SLUG}/SKILL.md"),
+                ("interface.logo", logo, "", "a file in the repository"),
             ):
-                if value is None:
-                    continue
-                path = self.root / str(value)
-                if not (isinstance(value, str) and self.exists(path) and kind(path)):
-                    wanted = "folder" if kind is Path.is_dir else "file"
-                    self.fail(f"{rel}: {key} points to {value!r}, which is not a {wanted} in the repository")
+                path = self.root / str(value) / inside
+                if value is not None and not (isinstance(value, str) and self.exists(path) and path.is_file()):
+                    self.fail(f"{rel}: {key} points to {value!r}, which is not {wanted}")
         released = re.search(r"^## \[(\d+\.\d+\.\d+)\]", self.read("CHANGELOG.md"), re.M)
         if released:
             versions["CHANGELOG.md"] = released.group(1)
@@ -251,12 +266,10 @@ class Checker:
             text = self.read(rel)
             if rel not in lessons or not text.strip():
                 continue
-            block = re.search(r"^slides:[^\n]*\n(?:\s*#[^\n]*\n)*( *)- .*?(?=^[^\s#]|\Z)", text, re.M | re.S)
-            entry = rf"^{block.group(1)}- id:\s*[\"']?([\w-]+)" if block else ""
-            slides = re.findall(entry, block.group(), re.M) if block else []
+            slides = slide_ids(text)
             if slides != SLIDES:
                 self.fail(f"{rel}: slides are {slides}, expected {SLIDES}")
-            for widget in sorted(set(re.findall(r"^\s*widget:\s*[\"']?([\w-]+)", text, re.M)) - widgets):
+            for widget in sorted({scalar(value) for value in re.findall(r"(?m)^\s*widget:(.*)$", text)} - widgets):
                 self.fail(f"{rel}: widget {widget!r} is not in curriculum/widgets/widget-registry.yaml")
 
     def run(self) -> list[str]:
