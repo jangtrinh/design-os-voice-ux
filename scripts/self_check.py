@@ -308,8 +308,8 @@ class Checker:
             for slide in slides:
                 self.check_slide(f"{rel} {slide.get('id', '')}", slide, widgets)
             transitions = items(fields(lesson.get("player_state_machine", "")).get("transitions", ""))
-            retry = r"(?s)(?=.*\bfrom: *feedback_incorrect\b)(?=.*\bto: *active\b)"
-            if not any(re.match(retry, transition) for transition in transitions):
+            steps = [dict(re.findall(r"(\w+): *[\"']?([\w-]+)", re.sub(r"\s#.*", "", step))) for step in transitions]
+            if not any((step.get("from"), step.get("to")) == ("feedback_incorrect", "active") for step in steps):
                 self.fail(f"{rel}: a wrong answer must lead back from feedback_incorrect to active")
 
     def check_slide(self, where: str, slide: dict[str, str], widgets: dict[str, list[str]]) -> None:

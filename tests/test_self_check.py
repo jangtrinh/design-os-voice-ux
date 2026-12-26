@@ -297,7 +297,13 @@ class SelfCheckTest(unittest.TestCase):
     def test_wrong_answer_that_cannot_be_retried(self):
         text = (self.repo / LESSON).read_text(encoding="utf-8")
         retry = "    - { from: feedback_incorrect, event: RETRY, to: active }\n"
-        for new in ("", "    #" + retry.lstrip(), retry.replace("active", "completed"), retry.replace("_incorrect", "_correct")):
+        for new in (
+            "",
+            "    #" + retry.lstrip(),
+            retry.replace("_incorrect", "_correct"),
+            retry.replace("active", "completed"),
+            retry.replace("active }", "completed }  # was to: active"),
+        ):
             with self.subTest(new):
                 (self.repo / LESSON).write_text(text, encoding="utf-8")
                 self.edit(LESSON, retry, new)
@@ -316,6 +322,7 @@ class SelfCheckTest(unittest.TestCase):
     def test_lesson_yaml_may_quote_and_comment(self):
         self.edit(LESSON, "  - id: l1\n", '  - id: "l1"  # first\n')
         self.edit(LESSON, "widget: barge-in-simulator", "widget: 'barge-in-simulator'  # stops speech")
+        self.edit(LESSON, "from: feedback_incorrect, event: RETRY, to: active", "from: 'feedback_incorrect', event: RETRY, to: \"active\"")
         result = self.run_check()
         self.assertEqual((result.returncode, result.stderr), (0, ""))
 
