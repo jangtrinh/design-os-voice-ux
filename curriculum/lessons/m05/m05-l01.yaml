@@ -169,8 +169,13 @@ slides:
         - id: h1
           tier: 1
           trigger: { after_attempts: 1 }
-          text: "Reduce VAD hangtime from 450ms to 250ms, and stream tokens directly to TTS."
+          text: "One change is not enough. Add up the four stages again after each change."
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "Reduce VAD hangtime from 450ms to 250ms, and stream tokens directly to TTS."
+          penalty: 0.25
       explanation: "Trimming VAD to 250ms and streaming first tokens to TTS reduces end-to-end turnaround to ~600ms."
 
   # T3 — Diagnose
@@ -195,6 +200,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "If audio packets arrive with variable jitter, a 10ms buffer will constantly starve."
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "An empty buffer crackles. A buffer that is too large only adds delay."
+          penalty: 0.25
       explanation: "A jitter buffer that is too small (<30ms) suffers buffer underrun on variable mobile cellular connections."
 
   # T4 — Production Decision

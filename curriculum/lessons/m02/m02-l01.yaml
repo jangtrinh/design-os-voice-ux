@@ -191,6 +191,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "Count how many distinct financial balances and dates were delivered in one single breath."
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "Four balances and a due date make five chunks. Listeners can hold about four."
+          penalty: 0.25
       explanation: "Presenting 4 distinct balances plus a payment due date creates 5+ cognitive chunks, inducing cognitive overload and forced repeats."
 
   # T4 — Production Decision

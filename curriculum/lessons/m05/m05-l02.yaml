@@ -189,6 +189,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "What should happen if a tool fails to respond within 3 seconds?"
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "The tool call needs a time limit, and the agent needs something to say when it is reached."
+          penalty: 0.25
       explanation: "Every external tool call must have a strict 3-second circuit-breaker with a graceful conversational fallback."
 
   # T4 — Production Decision

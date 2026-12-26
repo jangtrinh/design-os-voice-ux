@@ -188,6 +188,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "Aspirin + Warfarin is a lethal blood-thinning drug interaction."
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "A question about drug safety needs high confidence or a handoff to a person. This answer had neither."
+          penalty: 0.25
       explanation: "Failing to gate low-confidence clinical queries caused a lethal medical contraindication hallucination."
 
   # T4 — Production Decision

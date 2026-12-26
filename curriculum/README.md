@@ -90,5 +90,5 @@ curriculum/
 1. **Exact Slide Count**: Each lesson must contain exactly 8 slides (`l1` to `l4`, `t1` to `t4`).
 2. **Fixed Progression Order**: `L1 Hook → L2 Model → L3 Practice → L4 Transfer → T1 Recognize → T2 Apply → T3 Diagnose → T4 Production Decision`.
 3. **Mandatory Graphic UI Visual**: Every slide must bind to a registered widget from `widgets/widget-registry.yaml`.
-4. **4-Tier Hint Ladder**: Every test slide must provide progressive hints (`1: Nudge`, `2: Principle`, `3: Next Step`, `4: Solution`) with defined telemetry penalties.
+4. **2-Tier Hint Ladder**: Every test slide has two hints: `1: Nudge` after the first wrong answer and `2: Strong clue`, sometimes the answer itself, after the second. Each hint has a penalty.
 5. **Pass Criteria**: Learners must achieve $\ge 80\%$ on tests and pass the `T4 Production Decision` to complete the lesson.

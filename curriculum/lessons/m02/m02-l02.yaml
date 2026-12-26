@@ -189,6 +189,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "Mandating apology + gratitude + identity statements burns 5+ seconds before answering."
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "The snippet asks for three things before the answer, on every turn."
+          penalty: 0.25
       explanation: "Forcing polite preamble disclaimers wastes user attention and violates Grice's Maxim of Manner."
 
   # T4 — Production Decision

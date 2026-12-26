@@ -252,6 +252,21 @@ class SelfCheckTest(unittest.TestCase):
                 self.edit(LESSON, old, new)
                 self.assert_red("m03-l02.yaml", expected)
 
+    def test_question_without_both_hints(self):
+        text = (self.repo / LESSON).read_text(encoding="utf-8")
+        second = re.search(r"        - id: h2\n(?: {10}.*\n)+", text).group()
+        for old, new in (
+            (second, ""),
+            (second, second + second.replace("h2", "h3").replace("tier: 2", "tier: 3")),
+            ("          tier: 2\n", "          tier: 1\n"),
+            (re.search(r" {10}text: .*Target is .*\n", text).group(), '          text: ""\n'),
+            ("      hints:\n", "      tips:\n"),
+        ):
+            with self.subTest(new):
+                (self.repo / LESSON).write_text(text, encoding="utf-8")
+                self.edit(LESSON, old, new)
+                self.assert_red("m03-l02.yaml t1: hints with a text have tiers")
+
     def test_lesson_slides_may_start_at_the_margin(self):
         path = self.repo / LESSON
         head, rest = path.read_text(encoding="utf-8").split("slides:\n", 1)

@@ -64,6 +64,7 @@ DOCUMENT_FOLDERS = (
 )
 MIRRORS = (("commands/doctor.md", "prompts/doctor.md"), ("llms.txt", "docs/llms.txt"))
 SLIDES = ["l1", "l2", "l3", "l4", "t1", "t2", "t3", "t4"]
+HINT_TIERS = ["1", "2"]
 NOT_LINKS = (
     r"(?ms)^[ \t>]*(`{3,}|~{3,})[^`\n]*\n.*?^[ \t>]*\1[`~]*[ \t]*$",
     r"(?s)<!--.*?-->",
@@ -315,6 +316,12 @@ class Checker:
             interaction = fields(slide.get("interaction", "")).get("type", "")
             if interaction not in widgets[widget]:
                 self.fail(f"{where}: {widget} does not support the interaction {interaction!r}")
+            return
+        assessment = fields(slide.get("assessment", ""))
+        hints = [fields(hint) for hint in items(assessment.get("hints", ""))]
+        tiers = [hint.get("tier", "") for hint in hints if hint.get("text")]
+        if tiers != HINT_TIERS:
+            self.fail(f"{where}: hints with a text have tiers {tiers}, expected {HINT_TIERS}")
 
     def run(self) -> list[str]:
         for rel in REQUIRED_FILES:

@@ -29,6 +29,17 @@
         "assessment": { "required": ["type", "answer", "scoring", "hints", "explanation"] }
       }
     },
+    "hint": {
+      "type": "object",
+      "required": ["id", "tier", "text"],
+      "properties": {
+        "id": { "type": "string" },
+        "tier": { "type": "integer" },
+        "trigger": { "type": "object" },
+        "text": { "type": "string", "minLength": 1 },
+        "penalty": { "type": "number", "default": 0.0 }
+      }
+    },
     "slide": {
       "type": "object",
       "required": ["id", "phase", "stage", "objective_ids", "visual"],
@@ -112,19 +123,14 @@
               }
             },
             "hints": {
+              "description": "A nudge after the first wrong answer, then a strong clue after the second",
               "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "object",
-                "required": ["id", "tier", "text"],
-                "properties": {
-                  "id": { "type": "string" },
-                  "tier": { "type": "integer", "minimum": 1, "maximum": 4 },
-                  "trigger": { "type": "object" },
-                  "text": { "type": "string", "minLength": 1 },
-                  "penalty": { "type": "number", "default": 0.0 }
-                }
-              }
+              "minItems": 2,
+              "maxItems": 2,
+              "items": [
+                { "allOf": [{ "$ref": "#/definitions/hint" }, { "properties": { "tier": { "const": 1 } } }] },
+                { "allOf": [{ "$ref": "#/definitions/hint" }, { "properties": { "tier": { "const": 2 } } }] }
+              ]
             },
             "explanation": { "type": "string", "minLength": 1 }
           }

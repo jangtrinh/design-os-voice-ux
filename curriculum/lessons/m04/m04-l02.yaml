@@ -158,6 +158,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "Highlight the specific visual slot being vocalized."
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "The screen should point at the word that the voice is saying."
+          penalty: 0.25
       explanation: "Triggering a focus ring or highlight on the visual slot matches eye gaze with ear perception."
 
   # T3 — Diagnose
@@ -182,6 +187,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "Were touch taps allowed while the assistant was vocalizing?"
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "A tap should stop the voice at once. Here, patients had to wait for it."
+          penalty: 0.25
       explanation: "Locking the touch screen while TTS is playing forces unnecessary waiting. Tapping should instantly interrupt voice."
 
   # T4 — Production Decision

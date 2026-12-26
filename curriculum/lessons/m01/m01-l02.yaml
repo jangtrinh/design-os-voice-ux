@@ -193,6 +193,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "Look at the utterance taking 9.2 seconds with 6 spoken numbers."
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "Step 2 reads six account numbers in a row, and 64% of callers leave there."
+          penalty: 0.25
       explanation: "Reading 6 sequential account numbers violates auditory memory capacity, causing cognitive frustration and immediate abandonment."
 
   # T4 — Production Decision

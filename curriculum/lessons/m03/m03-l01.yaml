@@ -195,6 +195,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "The user paused for 400ms, but what was the VAD hangtime setting?"
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "The hangtime ran out after 250 ms, but the pause lasted 400 ms."
+          penalty: 0.25
       explanation: "A 250ms hangtime is too aggressive; human cognitive pauses routinely reach 400ms-600ms."
 
   # T4 — Production Decision
