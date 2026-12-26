@@ -55,7 +55,7 @@ slides:
         nodes: [caller_microphone, wizard_interface, tts_soundboard, caller_earpiece]
         active_connection: true
     interaction:
-      type: inspect-state
+      type: toggle-bypass
       required: true
     completion:
       event: all_states_inspected
@@ -102,7 +102,7 @@ slides:
         ci_cd_active: true
         test_suites: [Auto_T1_Acoustics, Auto_T2_Stress, Auto_T3_Latency]
     interaction:
-      type: inspect-region
+      type: toggle-bypass
       required: true
     completion:
       event: edge_case_explored

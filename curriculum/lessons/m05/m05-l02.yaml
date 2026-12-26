@@ -59,7 +59,7 @@ slides:
           - { step: "API Payload Returned", time_ms: 1800 }
           - { step: "Stream Result Speech", time_ms: 1950 }
     interaction:
-      type: inspect-state
+      type: toggle-bypass
       required: true
     completion:
       event: all_states_inspected

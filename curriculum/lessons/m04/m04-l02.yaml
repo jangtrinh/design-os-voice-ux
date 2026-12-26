@@ -55,7 +55,7 @@ slides:
           - { channel: "Voice", role: "Recommendation & Question", example: "'I found 3 cardiologists in network. Dr. Vance has tomorrow open.'" }
           - { channel: "Screen", role: "Dense Comparison Card", example: "Cards with ratings, addresses, map pins, and 'Book' button." }
     interaction:
-      type: inspect-state
+      type: toggle-bypass
       required: true
     completion:
       event: all_states_inspected

@@ -102,7 +102,7 @@ slides:
         channels: [audio_chime, haptic_pulse, visual_halo]
         latency_alignment_ms: 0
     interaction:
-      type: inspect-region
+      type: compare-triad
       required: true
     completion:
       event: edge_case_explored

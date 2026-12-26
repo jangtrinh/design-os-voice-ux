@@ -85,14 +85,23 @@ def scalar(raw: str) -> str:
     return value[1:-1] if len(value) > 1 and value[0] == value[-1] and value[0] in "\"'" else value
 
 
-def slide_ids(text: str) -> list[str]:
-    block = re.search(r"(?ms)^slides:[^\n]*\n(.*?)(?=^[^\s#-]|\Z)", text)
-    entries = re.findall(r"(?m)^( *)- (.*)$", block.group(1)) if block else []
-    return [
-        scalar(value[3:]) if value.startswith("id:") else value
-        for indent, value in entries
-        if indent == entries[0][0]
-    ]
+def items(text: str) -> list[str]:
+    """The entries of a YAML list, each with its dash blanked so that fields() can read it."""
+    first = re.search(r"(?m)^( *)- ", text)
+    if not first:
+        return []
+    indent = first.group(1)
+    return [f"{indent} {entry}" for entry in re.split(rf"(?m)^{indent}-(?= )", text)[1:]]
+
+
+def fields(text: str) -> dict[str, str]:
+    """The outermost keys of a YAML block, each with its one-line value or the lines nested under it."""
+    first = re.search(r"(?m)^( *)[^\s#]", text)
+    if not first:
+        return {}
+    indent = first.group(1)
+    found = re.findall(rf"(?m)^{indent}([\w-]+):(.*)\n((?:(?:{indent}[ -].*|[ \t]*)\n)*)", text + "\n")
+    return {key: nested if nested.strip() else scalar(value) for key, value, nested in found}
 
 
 class Checker:
@@ -250,9 +259,12 @@ class Checker:
         registry = self.read("curriculum/widgets/widget-registry.yaml")
         files = r"^\s*(?:source|lesson_schema|widget_registry|telemetry_schema):\s*[\"']?([^\s\"'#]+)"
         listed = {f"curriculum/{name}" for name in re.findall(files, index, re.M)}
-        widgets = set(re.findall(r"^\s*- id:\s*(\S+)", registry, re.M))
+        widgets = {
+            widget.get("id", ""): re.findall(r"[\w-]+", widget.get("supported_interactions", ""))
+            for widget in map(fields, items(fields(registry).get("widgets", "")))
+        }
         allowed = re.search(r'"widget": \{[^{}]*"enum": \[([^\]]*)\]', schema)
-        if widgets != set(re.findall(r'"([^"]+)"', allowed.group(1) if allowed else "")):
+        if set(widgets) != set(re.findall(r'"([^"]+)"', allowed.group(1) if allowed else "")):
             self.fail(
                 "curriculum/schemas/lesson.schema.json must allow exactly the widgets in the registry: "
                 + ", ".join(sorted(widgets))
@@ -266,11 +278,23 @@ class Checker:
             text = self.read(rel)
             if rel not in lessons or not text.strip():
                 continue
-            slides = slide_ids(text)
-            if slides != SLIDES:
-                self.fail(f"{rel}: slides are {slides}, expected {SLIDES}")
-            for widget in sorted({scalar(value) for value in re.findall(r"(?m)^\s*widget:(.*)$", text)} - widgets):
-                self.fail(f"{rel}: widget {widget!r} is not in curriculum/widgets/widget-registry.yaml")
+            lesson = fields(re.sub(r"(?m)^\s*#.*\n", "", text))
+            slides = [fields(slide) for slide in items(lesson.get("slides", ""))]
+            found = [slide.get("id", "") for slide in slides]
+            if found != SLIDES:
+                self.fail(f"{rel}: slides are {found}, expected {SLIDES}")
+            for slide in slides:
+                self.check_slide(f"{rel} {slide.get('id', '')}", slide, widgets)
+
+    def check_slide(self, where: str, slide: dict[str, str], widgets: dict[str, list[str]]) -> None:
+        widget = fields(slide.get("visual", "")).get("widget", "")
+        if widget not in widgets:
+            self.fail(f"{where}: widget {widget!r} is not in curriculum/widgets/widget-registry.yaml")
+            return
+        if slide.get("phase") != "test":
+            interaction = fields(slide.get("interaction", "")).get("type", "")
+            if interaction not in widgets[widget]:
+                self.fail(f"{where}: {widget} does not support the interaction {interaction!r}")
 
     def run(self) -> list[str]:
         for rel in REQUIRED_FILES:

@@ -57,11 +57,11 @@ slides:
         hangtime_ms: 450
         speech_segments: [[400, 1800], [2100, 3600]]
     interaction:
-      type: inspect-region
+      type: scrub
       required: true
     completion:
-      event: all_states_inspected
-      minimum_interactions: 2
+      event: timeline_scrubbed
+      minimum_interactions: 1
 
   # L3 — Practice
   - id: l3

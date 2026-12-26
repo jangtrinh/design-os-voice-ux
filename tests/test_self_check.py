@@ -224,6 +224,19 @@ class SelfCheckTest(unittest.TestCase):
                 self.edit(LESSON, old, new)
                 self.assert_red("m03-l02.yaml")
 
+    def test_slide_asks_for_something_its_widget_cannot_do(self):
+        text = (self.repo / LESSON).read_text(encoding="utf-8")
+        for old, new in (
+            ("type: trigger-interruption", "type: drag-threshold"),
+            ("type: trigger-interruption", "type: trigger-interruption-twice"),
+            ("type: trigger-interruption", 'type: ""'),
+            ("    interaction:\n      type: trigger-interruption\n", "    interaction:\n"),
+        ):
+            with self.subTest(new):
+                (self.repo / LESSON).write_text(text, encoding="utf-8")
+                self.edit(LESSON, old, new)
+                self.assert_red("m03-l02.yaml l1: barge-in-simulator does not support")
+
     def test_lesson_slides_may_start_at_the_margin(self):
         path = self.repo / LESSON
         head, rest = path.read_text(encoding="utf-8").split("slides:\n", 1)

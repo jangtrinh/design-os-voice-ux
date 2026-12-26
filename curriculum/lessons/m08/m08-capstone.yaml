@@ -31,7 +31,7 @@ slides:
         system_overview: true
         active_nodes: [telephony_sip, neural_vad, webrtc_orchestrator, ehr_fhir_tools, clinical_safety_guardrails]
     interaction:
-      type: inspect-state
+      type: toggle-bypass
       required: true
     completion:
       event: system_overview_viewed

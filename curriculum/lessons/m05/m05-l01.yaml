@@ -113,7 +113,7 @@ slides:
         cascaded_latency_ms: 750
         native_s2s_latency_ms: 380
     interaction:
-      type: inspect-state
+      type: toggle-bypass
       required: true
     completion:
       event: edge_case_explored

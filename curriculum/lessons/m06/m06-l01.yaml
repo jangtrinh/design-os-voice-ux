@@ -101,7 +101,7 @@ slides:
         pii_redaction_pipeline: true
         redacted_tokens: ["[CARD_NUM]", "[SSN]", "[PATIENT_NAME]"]
     interaction:
-      type: inspect-state
+      type: toggle-bypass
       required: true
     completion:
       event: edge_case_explored

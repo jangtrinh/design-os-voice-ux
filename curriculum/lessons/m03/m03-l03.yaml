@@ -56,7 +56,7 @@ slides:
           - { tier: 2, name: "Structured Guidance", prompt: "Say the city name or 3-letter code, like 'Seattle' or 'S-E-A'." }
           - { tier: 3, name: "Graceful Escape", prompt: "I'm having trouble with audio. Let me transfer you to an agent." }
     interaction:
-      type: inspect-state
+      type: toggle-bypass
       required: true
     completion:
       event: all_states_inspected

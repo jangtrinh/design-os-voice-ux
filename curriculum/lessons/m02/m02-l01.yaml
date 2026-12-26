@@ -56,11 +56,11 @@ slides:
         breath_gauge_percentage: 88
         status: "pass"
     interaction:
-      type: inspect-region
+      type: simulate-utterance
       required: true
     completion:
-      event: all_states_inspected
-      minimum_interactions: 2
+      event: simulation_completed
+      minimum_interactions: 1
 
   # L3 — Practice
   - id: l3
