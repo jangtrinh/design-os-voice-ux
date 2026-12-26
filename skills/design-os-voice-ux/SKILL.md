@@ -1,40 +1,74 @@
 ---
 name: design-os-voice-ux
-description: "Use when working with DESIGN:OS Voice UX — Production engineering handbook, full-duplex barge-in state machines, sub-500ms latency budgets, and 6-dimension audit rubric for real-time voice AI agents."
+description: "Use when designing, reviewing or auditing a voice or conversational AI agent: turn-taking, barge-in, endpointing, latency budgets, fillers and earcons, error repair, persona and voice prompts, echo, jitter, telephony, healthcare, banking or in-car voice. Opens a handbook of 26 documents and scores against a 100-point rubric with 6 hard-fail gates."
 ---
 
 # DESIGN:OS Voice UX (`design-os-voice-ux`)
 
-Design and audit voice AI experiences that handle interruptions gracefully, mask tool-call latency with natural earcons/fillers, and degrade cleanly across noisy mobile networks.
+A handbook for voice agents. This file tells you which chapters to open; the answers are in the chapters, not here.
 
-## When to Use
+## Find the handbook
 
-Activate this skill when the user asks to:
-- `"Audit our WebRTC voice agent architecture against the 6-dimension Voice UX rubric (latency, barge-in FSM, turn-taking, and error recovery)."`
-- `"Design a full-duplex barge-in finite state machine with acoustic echo cancellation guards and <200ms TTS cut-off."`
-- `"Create a tool-call latency choreography spec for a voice banking agent when downstream API calls take 800ms–2500ms."`
+The handbook root is the folder that holds `01-MANIFEST.md`:
 
-## Progressive Disclosure Routing (`What loads when`)
+- `references/` beside this file, if the skill was copied by hand
+- two folders up (`../../`), in a Claude Code plugin install or a clone
 
-1. **Always Loaded**: `skills/design-os-voice-ux/SKILL.md` (this router — keeps context lean).
-2. **On Demand — Prompt Recipes**: Load `docs/cookbook.md` when selecting multi-step workflows or copy-paste prompt templates.
-3. **On Demand — Diagnostics**: Load `commands/doctor.md` or run `python3 scripts/self_check.py` when verifying installation or troubleshooting.
-4. **On Demand — Ecosystem Discovery**: Load `llms.txt` when cross-referencing companion `DESIGN:OS` engines.
+Paths below start at that root. If neither folder has `01-MANIFEST.md`, say that the handbook is missing and stop. Do not answer from memory.
 
-## Core Execution Workflow
+## Open only what the request needs
 
-1. **Inspect Context**: Read the target repository or workspace constraints before mutating files.
-2. **Execute Deterministically**: Run `python3 scripts/self_check.py` or `python3 scripts/self_check.py` rather than guessing outputs freehand.
-3. **Verify Quality Gates**: Run `python3 scripts/self_check.py` and confirm zero errors before reporting completion.
+| Request | Open |
+| :--- | :--- |
+| Audit or score a voice agent | `03-AUDIT-RUBRIC.md`, `02-AUDIT-BRIEF.md`, then the chapter behind each weak criterion |
+| Release check | `06-checklists-and-heuristics/vui-design-checklist.md` |
+| Barge-in, interruptions, turn-taking, state model | `02-interaction-patterns/turn-taking-and-barge-in.md` |
+| Agent cuts people off or waits too long | `02-interaction-patterns/deep-acoustics/semantic-vad-endpointing.md` |
+| Agent interrupts itself, echo | `02-interaction-patterns/deep-acoustics/aec-echo-control.md` |
+| Latency budget, slow tool calls, fillers | `03-conversational-design-system/latency-budgets.md`, `02-interaction-patterns/audio-feedback-and-earcons.md` |
+| Packet loss, jitter, mobile networks | `02-interaction-patterns/deep-acoustics/opus-jitter-resilience.md` |
+| Microphones, noise, far-field capture | `01-foundations/microphone-snr-acoustic-front-end.md` |
+| Misrecognition, re-prompts, handoff to a person | `02-interaction-patterns/error-recovery-and-repair.md` |
+| Voice with a screen, long lists, tables | `02-interaction-patterns/multimodal-handshake.md` |
+| Persona and tone | `03-conversational-design-system/persona-and-tone.md` |
+| System prompts, slot filling, writing for the ear | `03-conversational-design-system/prompt-and-dialog-engineering.md` |
+| Prosody, emotion, backchannels | `03-conversational-design-system/s2s-prosody-expression.md` |
+| Healthcare | `03-conversational-design-system/verticals/healthcare-hipaa.md` |
+| Banking, voice biometrics | `03-conversational-design-system/verticals/banking-voice-biometrics.md` |
+| In-car voice | `03-conversational-design-system/verticals/automotive-infotainment.md` |
+| Phone lines, SIP, IVR, keypad tones | `03-conversational-design-system/verticals/telephony-sip-ivr.md` |
+| System architecture | `architectures/voice-reference-architectures.md` |
+| Why voice differs from screens | `01-foundations/mental-models-and-affordance.md`, `01-foundations/conversational-psychology.md`, `01-foundations/vui-heuristics.md` |
+| Compare products or open-source tools | `04-benchmarks-and-case-studies/industry-benchmarks.md`, `04-benchmarks-and-case-studies/open-source-repos-and-tools.md` |
+| Cascaded pipeline or speech-to-speech, when not to use voice | `05-debate-and-tradeoffs/5-persona-debate.md` |
+| Test plan, user testing, regression cases | `06-checklists-and-heuristics/usability-testing-protocol.md`, `test-vectors/audio-and-conversation-suites.yaml` |
+| Measured quality scorecard | `benchmarks/voice-quality-scorecard.md` |
+| Good and bad transcripts | `examples/good-vs-bad/transcripts-comparison.md` |
+| Teaching voice UX | `curriculum/README.md` |
 
-## Quality Bar & Anti-Scope
+Use the terms defined in `CONTEXT.md`. For work in Vietnamese, look for the same path under `vi/` first; the newer chapters exist in English only.
 
-### It's working if...
-- `python3 scripts/self_check.py` exits `0`.
-- Outputs match the `DESIGN:OS` 2:1 axonometric B&W art direction and deterministic verification gates.
-- Execution remains 100% local with zero external telemetry (`PRIVACY.md`).
+## Audit
 
-### When NOT to use
-- Asynchronous voice-note transcription apps where real-time conversational turn-taking is not required.
-- Training raw acoustic speech-to-text (ASR) neural network weights from scratch.
-- Purely text-based chat interfaces with no audio/speech modality.
+1. Read the agent's code, configuration, logs or transcripts before scoring.
+2. Check the six hard-fail gates in `03-AUDIT-RUBRIC.md` first. One failed gate means not production ready, whatever the score.
+3. Score each criterion with its evidence: a file and line, a log, a recording or a transcript. Without evidence, write "not tested" and give no points.
+4. Report the gates, the score for each of the four pillars, the total out of 100, what was not tested, and the fixes in order of impact.
+
+## Design or specify
+
+1. Open the chapters for the request and take states, targets and limits from them.
+2. Name the document behind each number. Targets differ between documents: the rubric asks for under 400 ms in normal conversation, the quality scorecard for 750 ms or less at p90.
+3. In a state model, give every state a way out, including barge-in during a tool call.
+
+## What this skill cannot do
+
+- It has no runnable state machine, latency meter or scoring program. You do the scoring, from the documents.
+- `scripts/self_check.py` checks that this repository is complete. It says nothing about the user's voice agent, so never cite it as proof of an audit or a design.
+- The test vectors are parameters in YAML. There are no audio files and no runner.
+
+## When not to use
+
+- Voice-note transcription with no live conversation
+- Training speech recognition models
+- Text-only chat

@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -108,6 +109,10 @@ class SelfCheckTest(unittest.TestCase):
         (self.repo / "skills/design-os-voice-ux").rename(self.repo / "skills/other")
         self.assert_red("skills/design-os-voice-ux/SKILL.md", "skills/other/SKILL.md")
 
+    def test_chapter_the_skill_never_mentions(self):
+        shutil.copy(self.repo / "CONTEXT.md", self.repo / "01-foundations/new-chapter.md")
+        self.assert_red(SKILL, "01-foundations/new-chapter.md")
+
     def test_deleted_handbook(self):
         for path in self.repo.glob("0*"):
             shutil.rmtree(path) if path.is_dir() else path.unlink()
@@ -168,6 +173,19 @@ class SelfCheckTest(unittest.TestCase):
     def test_file_that_is_not_text(self):
         (self.repo / "CONTEXT.md").write_bytes(b"\xff\xfe\x00broken")
         self.assert_red("CONTEXT.md")
+
+    def test_readme_install_block_brings_every_file_the_skill_names(self):
+        readme = (self.repo / "README.md").read_text(encoding="utf-8")
+        block = next(b for b in re.findall(r"```bash\n(.*?)```", readme, re.S) if "SKILL_DIR=" in b)
+        script = re.sub(r"git clone \S+ \S+ \S+ (\"\$SRC\")", r'cp -R "$REPO/." \1', block)
+        self.assertNotEqual(script, block)
+        home = Path(tempfile.mkdtemp(dir=self.repo.parent, prefix="home with space "))
+        env = {**os.environ, "HOME": str(home), "REPO": str(self.repo), "TMPDIR": str(self.repo.parent)}
+        subprocess.run(["bash", "-c", script], env=env, check=True, capture_output=True)
+        [skill] = home.rglob("SKILL.md")
+        names = re.findall(r"`([\w./-]+\.(?:md|yaml))`", skill.read_text(encoding="utf-8"))
+        self.assertGreater(len(names), 20)
+        self.assertEqual([n for n in names if not (skill.parent / "references" / n).is_file()], [])
 
     def test_command_line(self):
         self.assertEqual(self.run_check("--help").returncode, 0)

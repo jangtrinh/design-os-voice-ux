@@ -178,6 +178,13 @@ class Checker:
                 if not self.exists(self.root / name):
                     self.fail(f"{rel}: names {name}, which is not in the repository")
 
+    def check_skill_covers_handbook(self) -> None:
+        skill = self.read(SKILL)
+        for path in sorted(self.root.glob("0[1-9]-*/**/*.md")):
+            chapter = path.relative_to(self.root).as_posix()
+            if chapter not in skill:
+                self.fail(f"{SKILL} never mentions {chapter}, so no agent will open it")
+
     def check_documents(self) -> None:
         paths = sorted(self.root.glob("*.md"))
         for folder in DOCUMENT_FOLDERS:
@@ -230,6 +237,7 @@ class Checker:
         self.check_plugins()
         self.check_marketplaces()
         self.check_skills()
+        self.check_skill_covers_handbook()
         self.check_documents()
         self.check_curriculum()
         return self.issues

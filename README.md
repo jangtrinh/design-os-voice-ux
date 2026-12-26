@@ -92,7 +92,7 @@ Every deliverable produced by `design-os-voice-ux` is backed by a deterministic 
 
 ## Installation
 
-Choose the setup that matches your AI coding agent. Every option installs the same canonical skill (`skills/design-os-voice-ux/SKILL.md`) and `/doctor` diagnostic suite.
+Every option installs the skill together with the handbook it opens.
 
 ### Claude Code
 
@@ -103,52 +103,45 @@ Run these two commands inside Claude Code:
 /plugin install design-os-voice-ux@design-os-voice-ux
 ```
 
-### OpenAI Codex
+### Codex, Gemini CLI, Antigravity and other agents
 
-Install to your personal Codex skills directory:
+Set `SKILL_DIR` to the folder your agent reads, then run the block:
 
-```bash
-git clone https://github.com/jangtrinh/design-os-voice-ux.git /tmp/design-os-voice-ux
-mkdir -p ~/.codex/skills/design-os-voice-ux ~/.codex/prompts
-cp -R /tmp/design-os-voice-ux/skills/design-os-voice-ux/* ~/.codex/skills/design-os-voice-ux/
-cp /tmp/design-os-voice-ux/prompts/doctor.md ~/.codex/prompts/design-os-voice-ux-doctor.md
-rm -rf /tmp/design-os-voice-ux
-```
-
-### Gemini CLI & Google Antigravity
+| Agent | `SKILL_DIR` |
+| :--- | :--- |
+| Codex | `~/.codex/skills/design-os-voice-ux` |
+| Gemini CLI, Google Antigravity | `~/.gemini/skills/design-os-voice-ux` |
+| OpenCode, Cursor, Windsurf and others that read `~/.agents` | `~/.agents/skills/design-os-voice-ux` |
 
 ```bash
-git clone https://github.com/jangtrinh/design-os-voice-ux.git /tmp/design-os-voice-ux
-mkdir -p ~/.gemini/skills/design-os-voice-ux
-cp -R /tmp/design-os-voice-ux/skills/design-os-voice-ux/* ~/.gemini/skills/design-os-voice-ux/
-rm -rf /tmp/design-os-voice-ux
+SKILL_DIR=~/.codex/skills/design-os-voice-ux
+SRC=$(mktemp -d)
+git clone --depth 1 https://github.com/jangtrinh/design-os-voice-ux.git "$SRC" &&
+mkdir -p "$SKILL_DIR/references" &&
+cp "$SRC/skills/design-os-voice-ux/SKILL.md" "$SKILL_DIR/" &&
+cp -R "$SRC"/0* "$SRC"/{CONTEXT.md,architectures,benchmarks,curriculum,examples,test-vectors,vi} "$SKILL_DIR/references/" &&
+ls "$SKILL_DIR/SKILL.md" "$SKILL_DIR/references/01-MANIFEST.md"
+rm -rf "$SRC"
 ```
 
-### OpenCode, Cursor, Windsurf & Other Agent Harnesses
-
-```bash
-git clone https://github.com/jangtrinh/design-os-voice-ux.git /tmp/design-os-voice-ux
-mkdir -p ~/.agents/skills/design-os-voice-ux
-cp -R /tmp/design-os-voice-ux/skills/design-os-voice-ux/* ~/.agents/skills/design-os-voice-ux/
-rm -rf /tmp/design-os-voice-ux
-```
+The install worked if the block prints two file paths. It copies under 1 MB of text and leaves out the 20 MB of illustrations, so pictures do not show in the copied chapters.
 
 <details>
-<summary>Verify or uninstall</summary>
+<summary>Check or uninstall</summary>
 
-**Verify installation:**
+**Check:** in Claude Code, run `/design-os-voice-ux:doctor`. Plain `/doctor` is Claude Code's own command. In a clone, run `python3 scripts/self_check.py`.
 
-```bash
-python3 scripts/self_check.py
-```
-
-Or run `/doctor` inside Claude Code / Codex to inspect installed skill paths, plugin manifests, and gate health.
-
-**Uninstall:**
+**Uninstall from Claude Code:**
 
 ```bash
-rm -rf ~/.claude/skills/design-os-voice-ux ~/.codex/skills/design-os-voice-ux ~/.gemini/skills/design-os-voice-ux ~/.agents/skills/design-os-voice-ux
+claude plugin uninstall design-os-voice-ux@design-os-voice-ux
 ```
+
+```bash
+claude plugin marketplace remove design-os-voice-ux
+```
+
+**Uninstall a copied skill:** delete the folder you set as `SKILL_DIR`.
 
 </details>
 
