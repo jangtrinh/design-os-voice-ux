@@ -123,14 +123,14 @@ slides:
     assessment:
       type: single_choice
       options:
-        - id: "greeting_too_long"
-          text: "It is longer than the 25-word limit for one breath."
-        - id: "clinic_not_named"
-          text: "It does not say which clinic the caller has reached."
+        - id: "no_offer_of_help"
+          text: "It does not ask how the clinic can help."
+        - id: "no_word_about_length"
+          text: "It does not say how long the call will take."
         - id: "fails_to_disclose_automated_ai_identity"
           text: "It never says that the caller is talking to an AI."
-        - id: "too_many_questions"
-          text: "It asks for more than four pieces of information at once."
+        - id: "two_questions_in_one_turn"
+          text: "It asks for two pieces of information in one turn."
       answer: "fails_to_disclose_automated_ai_identity"
       scoring:
         max_points: 1
@@ -201,12 +201,12 @@ slides:
     assessment:
       type: single_choice
       options:
-        - id: "ehr_query_timeout"
-          text: "The schedule lookup timed out, so the assistant ended the call."
-        - id: "hangtime_too_long"
-          text: "The hangtime was too long, so the assistant waited too long to answer."
-        - id: "context_not_truncated"
-          text: "The assistant remembered time slots that it had never read out."
+        - id: "interruptions_allowed"
+          text: "The assistant allowed interruptions while it read out the slots."
+        - id: "heard_its_own_voice"
+          text: "The assistant heard its own voice and took it for the patient's answer."
+        - id: "slow_to_stop_speaking"
+          text: "The assistant took too long to stop speaking when the cough began."
         - id: "aggressive_energy_vad_without_phoneme_classifier"
           text: "A VAD that measures only loudness took the cough for speech."
       answer: "aggressive_energy_vad_without_phoneme_classifier"

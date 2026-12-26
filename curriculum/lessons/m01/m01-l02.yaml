@@ -125,12 +125,12 @@ slides:
       options:
         - id: "working_memory_overload"
           text: "Listeners can hold about four chunks, so most of the list is lost."
-        - id: "middle_items_remembered"
-          text: "Listeners remember the middle items and forget the first and the last."
+        - id: "monotonous_voice"
+          text: "A long list sounds monotonous, so the voice needs more intonation."
         - id: "barge_in_impossible_during_lists"
           text: "The caller cannot interrupt while the agent reads a list."
-        - id: "visual_memory_limit"
-          text: "Lists are harder to follow on a screen than by ear."
+        - id: "call_costs_more"
+          text: "A longer reading makes the call more expensive."
       answer: "working_memory_overload"
       scoring:
         max_points: 1

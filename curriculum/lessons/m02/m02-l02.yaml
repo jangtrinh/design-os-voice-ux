@@ -201,12 +201,12 @@ slides:
       options:
         - id: "forces_unnecessary_preambles"
           text: "It puts an apology, a thank-you and an introduction before every answer."
-        - id: "limits_answer_length"
-          text: "It limits every answer to one short sentence."
-        - id: "spells_out_numbers"
-          text: "It makes the agent spell out numbers and dates as words."
-        - id: "hides_ai_identity"
-          text: "It tells the agent to hide that it is an AI."
+        - id: "no_example_reply"
+          text: "It gives the model no example of a good reply."
+        - id: "no_list_of_banned_words"
+          text: "It does not list the words that the agent must avoid."
+        - id: "no_persona"
+          text: "It gives the agent no name and no personality."
       answer: "forces_unnecessary_preambles"
       scoring:
         max_points: 1

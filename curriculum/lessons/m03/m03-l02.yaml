@@ -202,8 +202,8 @@ slides:
     assessment:
       type: single_choice
       options:
-        - id: "vad_missed_interruption"
-          text: "The VAD missed the interruption, so the agent kept talking to the end."
+        - id: "phrase_not_forbidden"
+          text: "The system prompt did not forbid phrases such as 'As I just mentioned'."
         - id: "asr_transcribed_agent_echo"
           text: "Speech recognition wrote down the agent's own voice as the user's words."
         - id: "server_context_not_truncated"

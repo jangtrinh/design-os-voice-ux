@@ -125,12 +125,12 @@ slides:
       options:
         - id: "silence_until_result"
           text: "Stay silent until the result arrives, then answer."
-        - id: "filler_after_result"
-          text: "Say a filler as soon as the result has arrived."
+        - id: "filler_after_2_seconds"
+          text: "Wait two seconds, then say a filler if there is still no result."
         - id: "contextual_acoustic_filler_under_300ms"
           text: "Within 300 ms, say a short filler about the task."
-        - id: "ask_caller_to_repeat"
-          text: "Ask the caller to repeat the request while the tool runs."
+        - id: "hold_music_until_result"
+          text: "Play hold music until the result arrives."
       answer: "contextual_acoustic_filler_under_300ms"
       scoring:
         max_points: 1
@@ -161,14 +161,14 @@ slides:
     assessment:
       type: single_choice
       options:
-        - id: "long_apology"
-          text: "'I am terribly sorry for the wait. I know your time is valuable, and I appreciate your patience.'"
+        - id: "generic_one_moment"
+          text: "'One moment, please.'"
         - id: "checking_nonstop_flights_to_chicago"
           text: "'Checking nonstop flights to Chicago for you right now...'"
         - id: "technical_status"
-          text: "'Executing flight search API request. Awaiting server response.'"
-        - id: "three_beeps"
-          text: "Three robotic beeps, repeated until the result arrives"
+          text: "'Querying the flight inventory system. Please wait for the response.'"
+        - id: "soft_repeating_tone"
+          text: "A soft tone that repeats until the result arrives"
       answer: "checking_nonstop_flights_to_chicago"
       scoring:
         max_points: 1
@@ -199,12 +199,12 @@ slides:
     assessment:
       type: single_choice
       options:
-        - id: "missing_filler"
-          text: "The agent said nothing before it called the database."
-        - id: "false_barge_in"
-          text: "Background noise was taken for the caller interrupting."
-        - id: "response_too_long"
-          text: "The answer was too long for the caller to remember."
+        - id: "timeout_too_short"
+          text: "The 8-second timeout was too short, so the database had no time to answer."
+        - id: "database_needs_capacity"
+          text: "The database was too slow under load and needs more capacity."
+        - id: "no_second_try"
+          text: "The agent did not send the query to the database a second time."
         - id: "unhandled_tool_timeout_and_missing_fallback"
           text: "Nothing handled the timeout, and the agent had no fallback to say."
       answer: "unhandled_tool_timeout_and_missing_fallback"

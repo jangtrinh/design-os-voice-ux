@@ -205,10 +205,10 @@ slides:
           text: "One breath carried four balances and a due date: too many chunks."
         - id: "asr_misheard_caller"
           text: "Speech recognition misheard the caller, so the agent read the wrong accounts."
-        - id: "missing_listening_earcon"
-          text: "No earcon told callers that the microphone was open."
-        - id: "callers_interrupted_too_early"
-          text: "Callers interrupted before the agent finished the sentence."
+        - id: "poor_phone_line"
+          text: "The phone line is poor, so callers miss parts of the sentence."
+        - id: "voice_too_fast"
+          text: "The voice reads too fast, so a slower voice would fix it."
       answer: "exceeded_chunk_capacity"
       scoring:
         max_points: 1

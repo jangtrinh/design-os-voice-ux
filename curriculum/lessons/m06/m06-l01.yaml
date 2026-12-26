@@ -198,12 +198,12 @@ slides:
     assessment:
       type: single_choice
       options:
-        - id: "answer_too_long"
-          text: "The answer was too long to say in one breath."
-        - id: "missing_filler"
-          text: "The bot answered without a filler while it looked up the drugs."
-        - id: "needless_confirmation"
-          text: "The bot asked for confirmation although its confidence was high."
+        - id: "no_source_named"
+          text: "The answer was right, but the bot did not say where it came from."
+        - id: "ai_role_not_repeated"
+          text: "The bot did not say again that it is an AI before it answered."
+        - id: "tone_too_certain"
+          text: "The tone was too certain. At this confidence, 'Probably yes' would have been enough."
         - id: "hallucination_on_low_confidence_contraindication"
           text: "The bot called a dangerous combination safe, although its confidence was low."
       answer: "hallucination_on_low_confidence_contraindication"

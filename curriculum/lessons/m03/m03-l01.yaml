@@ -196,12 +196,12 @@ slides:
     assessment:
       type: single_choice
       options:
-        - id: "asr_misheard_tuesday"
-          text: "Speech recognition misheard the word 'Tuesday'."
-        - id: "noise_taken_for_barge_in"
-          text: "Background noise was taken for the user interrupting the agent."
+        - id: "first_words_unclear"
+          text: "Speech recognition was unsure about the first words, so the agent asked again."
+        - id: "prompt_asks_for_apology"
+          text: "The system prompt tells the agent to apologize when a sentence is incomplete."
         - id: "hangtime_too_long"
-          text: "The hangtime was so long that the agent lost the end of the sentence."
+          text: "The 250 ms hangtime was too long for such a short sentence."
         - id: "hangtime_shorter_than_pause"
           text: "The 250 ms hangtime ended the turn during the user's 400 ms pause."
       answer: "hangtime_shorter_than_pause"

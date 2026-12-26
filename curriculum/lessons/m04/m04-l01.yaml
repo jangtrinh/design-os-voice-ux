@@ -198,8 +198,8 @@ slides:
     assessment:
       type: single_choice
       options:
-        - id: "music_lowered_too_little"
-          text: "The app lowered the music only slightly and faded it back after each reply."
+        - id: "fade_of_150_ms"
+          text: "The music faded over 150 ms, which is too fast for a car stereo."
         - id: "earcon_too_long"
           text: "The listening earcon lasted longer than 300 ms."
         - id: "echo_cancellation_off"

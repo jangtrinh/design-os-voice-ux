@@ -161,12 +161,12 @@ slides:
       options:
         - id: "animate_focus_ring_on_tuesday_slot"
           text: "Show a focus ring around the Tuesday slot."
-        - id: "book_tuesday_slot"
-          text: "Book the Tuesday slot for the user."
-        - id: "scroll_calendar_to_top"
-          text: "Scroll the calendar back to the first day."
-        - id: "hide_other_controls"
-          text: "Hide the calendar until the voice has finished."
+        - id: "preselect_tuesday"
+          text: "Select the Tuesday slot, so that the user only has to confirm it."
+        - id: "highlight_all_offered_slots"
+          text: "Highlight every slot that the voice offers in this reply."
+        - id: "open_tuesday_details"
+          text: "Open a page with the details of the Tuesday slot."
       answer: "animate_focus_ring_on_tuesday_slot"
       scoring:
         max_points: 1

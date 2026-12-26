@@ -126,8 +126,8 @@ slides:
           text: "'Invalid command syntax.'"
         - id: "sorry_i_missed_that"
           text: "'Sorry, I had trouble hearing that. Could you say that again?'"
-        - id: "no_idea_what_you_said"
-          text: "'I have no idea what you're saying.'"
+        - id: "speak_more_clearly"
+          text: "'Please speak more clearly and say that again.'"
       answer: "sorry_i_missed_that"
       scoring:
         max_points: 1
@@ -204,8 +204,8 @@ slides:
           text: "It repeated the same error with no limit, and never offered a keypad or a person."
         - id: "changed_prompt_every_time"
           text: "It worded the question differently after each mistake."
-        - id: "hung_up_after_one_wrong_pin"
-          text: "It ended the call after one wrong PIN."
+        - id: "confirmed_every_digit"
+          text: "It asked callers to confirm every digit, so each attempt took too long."
       answer: "infinite_retry_loop_without_fallback"
       scoring:
         max_points: 1
