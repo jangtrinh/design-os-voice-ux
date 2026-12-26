@@ -1,0 +1,179 @@
+"""Break a copy of the repository in one way at a time; self_check.py must name the break."""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = "skills/design-os-voice-ux/SKILL.md"
+LESSON = "curriculum/lessons/m03/m03-l02.yaml"
+
+
+class SelfCheckTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.repo = Path(tmp.name) / "repo"
+        shutil.copytree(ROOT, self.repo, ignore=shutil.ignore_patterns(".git", "assets", "__pycache__"))
+        (self.repo / "assets").mkdir()
+        os.symlink(ROOT / "assets" / "images", self.repo / "assets" / "images")
+        shutil.copytree(ROOT / "docs" / "assets", self.repo / "docs" / "assets")
+
+    def run_check(self, *args):
+        return subprocess.run(
+            [sys.executable, "-B", str(self.repo / "scripts/self_check.py"), *args],
+            capture_output=True, text=True, cwd=tempfile.gettempdir(),
+        )
+
+    def edit(self, rel, old, new):
+        path = self.repo / rel
+        text = path.read_text(encoding="utf-8")
+        self.assertIn(old, text, f"the test needs {old!r} in {rel}")
+        path.write_text(text.replace(old, new), encoding="utf-8")
+
+    def edit_json(self, rel, **changes):
+        path = self.repo / rel
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data.update(changes)
+        path.write_text(json.dumps(data), encoding="utf-8")
+
+    def assert_red(self, *expected):
+        result = self.run_check()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        for text in expected:
+            self.assertIn(text, result.stderr)
+
+    def test_untouched_repository_passes_with_the_line_the_readme_quotes(self):
+        result = self.run_check()
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
+        self.assertIn(f"`{result.stdout.strip()}`", (ROOT / "README.md").read_text(encoding="utf-8"))
+
+    def test_missing_plugin_manifests(self):
+        for rel in (".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".factory-plugin/plugin.json"):
+            with self.subTest(rel):
+                path = self.repo / rel
+                text = path.read_text(encoding="utf-8")
+                path.unlink()
+                self.assert_red(rel)
+                path.write_text(text, encoding="utf-8")
+
+    def test_broken_or_empty_manifests(self):
+        for rel in (".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", ".codex-plugin/plugin.json",
+                    ".factory-plugin/marketplace.json", ".agents/plugins/marketplace.json"):
+            path = self.repo / rel
+            text = path.read_text(encoding="utf-8")
+            for broken in ("{", "{}", "[]", "null"):
+                with self.subTest(rel=rel, content=broken):
+                    path.write_text(broken, encoding="utf-8")
+                    self.assert_red(rel)
+            path.write_text(text, encoding="utf-8")
+
+    def test_one_host_on_another_version(self):
+        self.edit_json(".codex-plugin/plugin.json", version="9.9.9")
+        self.assert_red("9.9.9")
+
+    def test_manifests_behind_the_changelog(self):
+        self.edit("CHANGELOG.md", "## [1.0.0]", "## [1.1.0] - 2026-12-26\n\n- Later.\n\n## [1.0.0]")
+        self.assert_red("1.1.0")
+
+    def test_marketplace_that_points_nowhere(self):
+        self.edit(".claude-plugin/marketplace.json", '"source": "./"', '"source": "./nowhere"')
+        self.assert_red(".claude-plugin/marketplace.json", "./nowhere")
+
+    def test_marketplace_that_leaves_the_repository(self):
+        self.edit(".agents/plugins/marketplace.json", '"path": "./"', '"path": "../"')
+        self.assert_red(".agents/plugins/marketplace.json", "../")
+
+    def test_codex_skills_folder_and_logo(self):
+        self.edit(".codex-plugin/plugin.json", "./skills/", "./skilz/")
+        self.edit(".codex-plugin/plugin.json", "cover.png", "gone.png")
+        self.assert_red("./skilz/", "gone.png")
+
+    def test_empty_skill(self):
+        (self.repo / SKILL).write_text("", encoding="utf-8")
+        self.assert_red(SKILL)
+
+    def test_skill_without_frontmatter(self):
+        path = self.repo / SKILL
+        path.write_text(path.read_text(encoding="utf-8").split("---", 2)[2], encoding="utf-8")
+        self.assert_red(SKILL, "frontmatter")
+
+    def test_skill_name_differs_from_its_folder(self):
+        (self.repo / "skills/design-os-voice-ux").rename(self.repo / "skills/other")
+        self.assert_red("skills/design-os-voice-ux/SKILL.md", "skills/other/SKILL.md")
+
+    def test_deleted_handbook(self):
+        for path in self.repo.glob("0*"):
+            shutil.rmtree(path) if path.is_dir() else path.unlink()
+        self.assert_red("01-MANIFEST.md")
+
+    def test_deleted_or_empty_chapter(self):
+        chapter = self.repo / "02-interaction-patterns/deep-acoustics/aec-echo-control.md"
+        chapter.write_text("", encoding="utf-8")
+        self.assert_red("aec-echo-control.md")
+        chapter.unlink()
+        self.assert_red("aec-echo-control.md")
+
+    def test_dead_link_and_wrong_letter_case(self):
+        self.edit("README.md", "(docs/cookbook.md)", "(docs/nope.md)")
+        self.assert_red("README.md", "docs/nope.md")
+        self.edit("README.md", "(docs/nope.md)", "(docs/Cookbook.md)")
+        self.assert_red("README.md", "docs/Cookbook.md")
+
+    def test_dead_link_beside_code_spans(self):
+        with (self.repo / "CONTEXT.md").open("a", encoding="utf-8") as handle:
+            handle.write("\nSee [`one`](README.md), then [`two`](gone.md) and `[example](not-a-link.md)`.\n")
+        self.assert_red("dead link in CONTEXT.md: gone.md")
+        self.assertNotIn("not-a-link.md", self.run_check().stderr)
+
+    def test_deleted_lesson(self):
+        (self.repo / LESSON).unlink()
+        self.assert_red("m03-l02.yaml")
+
+    def test_lesson_nobody_lists(self):
+        shutil.copy(self.repo / LESSON, self.repo / "curriculum/lessons/m03/m03-l09.yaml")
+        self.assert_red("m03-l09.yaml")
+
+    def test_lesson_slides_missing_or_out_of_order(self):
+        path = self.repo / LESSON
+        text = path.read_text(encoding="utf-8")
+        path.write_text(": [", encoding="utf-8")
+        self.assert_red("m03-l02.yaml")
+        path.write_text(text.replace("- id: t4\n", "- id: t3\n"), encoding="utf-8")
+        self.assert_red("m03-l02.yaml")
+
+    def test_broken_schema(self):
+        (self.repo / "curriculum/schemas/lesson.schema.json").write_text("{", encoding="utf-8")
+        self.assert_red("lesson.schema.json")
+
+    def test_mirrored_files_drift(self):
+        for rel in ("prompts/doctor.md", "docs/llms.txt"):
+            with self.subTest(rel):
+                path = self.repo / rel
+                text = path.read_text(encoding="utf-8")
+                path.write_text(text + "extra\n", encoding="utf-8")
+                self.assert_red(rel)
+                path.write_text(text, encoding="utf-8")
+
+    def test_license_replaced(self):
+        (self.repo / "LICENSE").write_text("MIT License\n", encoding="utf-8")
+        self.assert_red("LICENSE")
+
+    def test_file_that_is_not_text(self):
+        (self.repo / "CONTEXT.md").write_bytes(b"\xff\xfe\x00broken")
+        self.assert_red("CONTEXT.md")
+
+    def test_command_line(self):
+        self.assertEqual(self.run_check("--help").returncode, 0)
+        self.assertIn("usage", self.run_check("--help").stdout)
+        self.assertEqual(self.run_check("--nonsense").returncode, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
