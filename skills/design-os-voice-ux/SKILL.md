@@ -1,6 +1,6 @@
 ---
 name: design-os-voice-ux
-description: "Use when designing, reviewing or auditing a voice or conversational AI agent: turn-taking, barge-in, endpointing, latency budgets, fillers and earcons, error repair, persona and voice prompts, echo, jitter, telephony, healthcare, banking or in-car voice. Opens a handbook of 26 documents and scores against a 100-point rubric with 6 hard-fail gates."
+description: "Use when designing, reviewing or auditing a voice or conversational AI agent: turn-taking, barge-in, endpointing, latency budgets, fillers and earcons, error repair, persona and voice prompts, echo, jitter, telephony, healthcare, banking or in-car voice. Opens a handbook of 24 chapters and scores against a 100-point rubric with 6 hard-fail gates."
 ---
 
 # DESIGN:OS Voice UX (`design-os-voice-ux`)
@@ -51,9 +51,10 @@ Use the terms defined in `CONTEXT.md`. For work in Vietnamese, look for the same
 ## Audit
 
 1. Read the agent's code, configuration, logs or transcripts before scoring.
-2. Check the six hard-fail gates in `03-AUDIT-RUBRIC.md` first. One failed gate means not production ready, whatever the score.
-3. Score each criterion with its evidence: a file and line, a log, a recording or a transcript. Without evidence, write "not tested" and give no points.
-4. Report the gates, the score for each of the four pillars, the total out of 100, what was not tested, and the fixes in order of impact.
+2. Check the six hard-fail gates in `03-AUDIT-RUBRIC.md` first. One failed gate means not production ready, whatever the score. A gate without evidence is "not tested", not passed.
+3. Score each criterion that has evidence: a file and line, a log, a recording or a transcript. List the others as "not tested" and leave them out of the score. Do not count them as zero.
+4. Pillar 4 grades a set of design documents. If the project has none, its criteria are "not tested".
+5. Report the gates, the points earned out of the points tested (for example "41 of 62 tested points") for each pillar and in total, what was not tested, and the fixes in order of impact. Name a maturity tier only when a gate failed or all 100 points were tested.
 
 ## Design or specify
 
