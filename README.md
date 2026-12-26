@@ -61,7 +61,7 @@ Open your project in your coding agent and describe what you need:
 
 ### 3. Or read it yourself
 
-Start with the [audit rubric](03-AUDIT-RUBRIC.md) or the [list of all 26 documents](01-MANIFEST.md).
+Start with the [audit rubric](03-AUDIT-RUBRIC.md) or the [list of the 26 core documents](01-MANIFEST.md).
 
 ---
 
@@ -107,23 +107,22 @@ Run these two commands inside Claude Code:
 
 ### Codex, Gemini CLI, Antigravity and other agents
 
-Set `SKILL_DIR` to the folder your agent reads, then run the block:
+Change `SKILL_DIR` in the first line to the folder your agent reads, then run the block:
 
 | Agent | `SKILL_DIR` |
 | :--- | :--- |
-| Codex | `~/.codex/skills/design-os-voice-ux` |
-| Gemini CLI, Google Antigravity | `~/.gemini/skills/design-os-voice-ux` |
-| OpenCode, Cursor, Windsurf and others that read `~/.agents` | `~/.agents/skills/design-os-voice-ux` |
+| Codex | `$HOME/.codex/skills/design-os-voice-ux` |
+| Gemini CLI, Google Antigravity | `$HOME/.gemini/skills/design-os-voice-ux` |
+| OpenCode, Cursor, Windsurf and others that read `~/.agents` | `$HOME/.agents/skills/design-os-voice-ux` |
 
 ```bash
-SKILL_DIR=~/.codex/skills/design-os-voice-ux
-SRC=$(mktemp -d)
+(SKILL_DIR="$HOME/.codex/skills/design-os-voice-ux"
+SRC=$(mktemp -d) && trap 'rm -rf "$SRC"' EXIT &&
 git clone --depth 1 https://github.com/jangtrinh/design-os-voice-ux.git "$SRC" &&
 mkdir -p "$SKILL_DIR/references" &&
-cp "$SRC/skills/design-os-voice-ux/SKILL.md" "$SKILL_DIR/" &&
 cp -R "$SRC"/0* "$SRC"/{CONTEXT.md,architectures,benchmarks,curriculum,examples,test-vectors,vi} "$SKILL_DIR/references/" &&
-ls "$SKILL_DIR/SKILL.md" "$SKILL_DIR/references/01-MANIFEST.md"
-rm -rf "$SRC"
+cp "$SRC/skills/design-os-voice-ux/SKILL.md" "$SKILL_DIR/" &&
+ls "$SKILL_DIR/SKILL.md" "$SKILL_DIR/references/01-MANIFEST.md")
 ```
 
 The install worked if the block prints two file paths. It copies under 1 MB of text and leaves out the 20 MB of illustrations, so pictures do not show in the copied chapters.
@@ -187,7 +186,7 @@ Neither command looks at your voice agent.
 
 ```text
 design-os-voice-ux/
-├── 01-MANIFEST.md                  # List of all 26 documents
+├── 01-MANIFEST.md                  # List of the 26 core documents
 ├── 02-AUDIT-BRIEF.md               # Scope and failure modes of the audit
 ├── 03-AUDIT-RUBRIC.md              # 100 points, 4 pillars, 6 hard-fail gates
 ├── 04-AUDIT-REPORT.md              # The rubric applied to this handbook

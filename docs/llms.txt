@@ -8,7 +8,7 @@ Source-available under PolyForm Shield 1.0.0. It is documentation plus an agent 
 
 - [Overview](https://jangtrinh.github.io/design-os-voice-ux/): Project page.
 - [Repository](https://github.com/jangtrinh/design-os-voice-ux): The handbook, the agent skill and the lessons.
-- [List of documents](https://github.com/jangtrinh/design-os-voice-ux/blob/main/01-MANIFEST.md): All 26 documents with purpose and audience.
+- [List of documents](https://github.com/jangtrinh/design-os-voice-ux/blob/main/01-MANIFEST.md): The 26 core documents with purpose and audience.
 - [Audit rubric](https://github.com/jangtrinh/design-os-voice-ux/blob/main/03-AUDIT-RUBRIC.md): 100 points over 4 pillars and 6 hard-fail gates.
 - [Turn-taking and barge-in](https://github.com/jangtrinh/design-os-voice-ux/blob/main/02-interaction-patterns/turn-taking-and-barge-in.md): State model for interruptions.
 - [Latency budgets](https://github.com/jangtrinh/design-os-voice-ux/blob/main/03-conversational-design-system/latency-budgets.md): 350 ms split by stage, and fillers for slow calls.
