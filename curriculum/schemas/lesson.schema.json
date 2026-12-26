@@ -14,7 +14,12 @@
     "learn_slide": {
       "allOf": [{ "$ref": "#/definitions/slide" }],
       "required": ["content", "interaction", "completion"],
-      "properties": { "phase": { "const": "learn" } }
+      "properties": {
+        "phase": { "const": "learn" },
+        "content": { "required": ["headline", "body", "takeaway"] },
+        "interaction": { "required": ["type"] },
+        "completion": { "required": ["event"] }
+      }
     },
     "test_slide": {
       "allOf": [{ "$ref": "#/definitions/slide" }],
@@ -51,17 +56,18 @@
         },
         "objective_ids": {
           "type": "array",
+          "minItems": 1,
           "items": { "type": "string" }
         },
         "content": {
           "type": "object",
           "properties": {
-            "headline": { "type": "string" },
-            "body": { "type": "string" },
-            "takeaway": { "type": "string" }
+            "headline": { "type": "string", "minLength": 1 },
+            "body": { "type": "string", "minLength": 1 },
+            "takeaway": { "type": "string", "minLength": 1 }
           }
         },
-        "prompt": { "type": "string" },
+        "prompt": { "type": "string", "minLength": 1 },
         "visual": {
           "type": "object",
           "required": ["widget", "props"],
@@ -96,12 +102,12 @@
               "type": "string",
               "enum": ["single_choice", "multiple_choice", "region_select", "slider_tune", "node_repair", "reorder", "code_patch"]
             },
-            "answer": {},
+            "answer": { "not": { "enum": [null, "", [], {}] } },
             "scoring": {
               "type": "object",
               "required": ["max_points"],
               "properties": {
-                "max_points": { "type": "number" },
+                "max_points": { "type": "number", "exclusiveMinimum": 0 },
                 "tolerance": { "type": "number" }
               }
             },
@@ -115,18 +121,18 @@
                   "id": { "type": "string" },
                   "tier": { "type": "integer", "minimum": 1, "maximum": 4 },
                   "trigger": { "type": "object" },
-                  "text": { "type": "string" },
+                  "text": { "type": "string", "minLength": 1 },
                   "penalty": { "type": "number", "default": 0.0 }
                 }
               }
             },
-            "explanation": { "type": "string" }
+            "explanation": { "type": "string", "minLength": 1 }
           }
         },
         "completion": {
           "type": "object",
           "properties": {
-            "event": { "type": "string" },
+            "event": { "type": "string", "minLength": 1 },
             "minimum_interactions": { "type": "integer", "default": 1 }
           }
         }
