@@ -10,7 +10,7 @@ Read only. Do **not** modify, create or delete any file.
 ## Steps
 
 1. **Find the installed copies.** Check each place and skip the ones that do not exist:
-   - Claude Code plugin: `${CLAUDE_PLUGIN_ROOT}`, or the folder `claude plugin list` reports
+   - Claude Code plugin: `${CLAUDE_PLUGIN_ROOT}`. If that is not a folder path, run `claude plugin list --json` and use the `installPath` of `design-os-voice-ux`
    - Codex: `~/.codex/skills/design-os-voice-ux/`
    - Gemini CLI and Antigravity: `~/.gemini/skills/design-os-voice-ux/`
    - Other agents: `~/.agents/skills/design-os-voice-ux/`
