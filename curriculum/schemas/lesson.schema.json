@@ -224,6 +224,7 @@
         "transitions": {
           "type": "array",
           "contains": {
+            "type": "object",
             "required": ["from", "to"],
             "properties": { "from": { "const": "feedback_incorrect" }, "to": { "const": "active" } }
           }

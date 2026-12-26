@@ -208,7 +208,7 @@ class SelfCheckTest(unittest.TestCase):
 
     def test_lesson_with_a_ninth_slide(self):
         self.edit(LESSON, "  - id: t4\n", "  - id: bonus\n    phase: test\n  - id: t4\n")
-        self.assert_red("m03-l02.yaml", "bonus")
+        self.assert_red("m03-l02.yaml: slides are", "bonus")
 
     def test_lesson_values_are_compared_whole(self):
         text = (self.repo / LESSON).read_text(encoding="utf-8")
@@ -356,8 +356,10 @@ class SelfCheckTest(unittest.TestCase):
         self.assert_red("lesson.schema.json", "latency-chart")
 
     def test_broken_schema(self):
-        (self.repo / "curriculum/schemas/lesson.schema.json").write_text("{", encoding="utf-8")
-        self.assert_red("lesson.schema.json")
+        for name in ("lesson.schema.json", "curriculum.schema.json"):
+            with self.subTest(name):
+                (self.repo / "curriculum/schemas" / name).write_text("{", encoding="utf-8")
+                self.assert_red(name)
 
     def test_mirrored_files_drift(self):
         for rel in ("prompts/doctor.md", "docs/llms.txt"):
