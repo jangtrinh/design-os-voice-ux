@@ -85,12 +85,15 @@ curriculum/
 
 ---
 
-## ⚡ 5 Invariants Enforced by Schema
+## ⚡ 6 Invariants
+
+The JSON Schemas and `scripts/self_check.py` enforce them.
 
 1. **Exact Slide Count**: Each lesson must contain exactly 8 slides (`l1` to `l4`, `t1` to `t4`).
 2. **Fixed Progression Order**: `L1 Hook → L2 Model → L3 Practice → L4 Transfer → T1 Recognize → T2 Apply → T3 Diagnose → T4 Production Decision`.
 3. **Mandatory Graphic UI Visual**: Every slide must bind to a registered widget from `widgets/widget-registry.yaml`.
-4. **2-Tier Hint Ladder**: Every test slide has two hints: `1: Nudge` after the first wrong answer and `2: Strong clue`, sometimes the answer itself, after the second. Each hint has a penalty.
-5. **Pass Criteria**: Learners must achieve $\ge 80\%$ on tests and pass the `T4 Production Decision` to complete the lesson.
+4. **Answerable Questions**: Every `single_choice` question lists at least three `options`, and `answer` is the id of one of them.
+5. **2-Tier Hint Ladder**: Every test slide has two hints: `1: Nudge` after the first wrong answer and `2: Strong clue`, sometimes the answer itself, after the second. Each hint has a penalty.
+6. **Pass Criteria**: Learners must achieve $\ge 80\%$ on tests and pass the `T4 Production Decision` to complete the lesson.
 
 After a wrong answer, the learner can try again. Hint penalties count only toward the 80%: a correct `T4` answer passes that slide even when it took more than one attempt.

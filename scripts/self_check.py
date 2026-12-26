@@ -65,6 +65,7 @@ DOCUMENT_FOLDERS = (
 MIRRORS = (("commands/doctor.md", "prompts/doctor.md"), ("llms.txt", "docs/llms.txt"))
 SLIDES = ["l1", "l2", "l3", "l4", "t1", "t2", "t3", "t4"]
 HINT_TIERS = ["1", "2"]
+ANSWERED_IN_THE_WIDGET = ("region_select", "slider_tune")
 NOT_LINKS = (
     r"(?ms)^[ \t>]*(`{3,}|~{3,})[^`\n]*\n.*?^[ \t>]*\1[`~]*[ \t]*$",
     r"(?s)<!--.*?-->",
@@ -326,6 +327,14 @@ class Checker:
         tiers = [hint.get("tier", "") for hint in hints if hint.get("text")]
         if tiers != HINT_TIERS:
             self.fail(f"{where}: hints with a text have tiers {tiers}, expected {HINT_TIERS}")
+        if assessment.get("type") in ANSWERED_IN_THE_WIDGET:
+            return
+        options = [fields(option) for option in items(assessment.get("options", ""))]
+        choices = [option.get("id", "") for option in options if option.get("text")]
+        if len(options) < 3 or len(set(choices)) != len(options):
+            self.fail(f"{where}: needs at least 3 options, each with its own id and a text, found {choices}")
+        if assessment.get("answer") not in choices:
+            self.fail(f"{where}: the answer {assessment.get('answer')!r} is not one of the options {choices}")
 
     def run(self) -> list[str]:
         for rel in REQUIRED_FILES:

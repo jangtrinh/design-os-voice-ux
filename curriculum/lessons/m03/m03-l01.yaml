@@ -123,6 +123,15 @@ slides:
         quiz_options: ["50ms", "200ms", "800ms", "1500ms"]
     assessment:
       type: single_choice
+      options:
+        - id: "50ms"
+          text: "50 ms"
+        - id: "200ms"
+          text: "200 ms"
+        - id: "800ms"
+          text: "800 ms"
+        - id: "1500ms"
+          text: "1,500 ms"
       answer: "200ms"
       scoring:
         max_points: 1
@@ -186,6 +195,15 @@ slides:
         premature_trigger: true
     assessment:
       type: single_choice
+      options:
+        - id: "asr_misheard_tuesday"
+          text: "Speech recognition misheard the word 'Tuesday'."
+        - id: "noise_taken_for_barge_in"
+          text: "Background noise was taken for the user interrupting the agent."
+        - id: "hangtime_too_long"
+          text: "The hangtime was so long that the agent lost the end of the sentence."
+        - id: "hangtime_shorter_than_pause"
+          text: "The 250 ms hangtime ended the turn during the user's 400 ms pause."
       answer: "hangtime_shorter_than_pause"
       scoring:
         max_points: 1
@@ -215,6 +233,15 @@ slides:
         neural_vad_comparison: true
     assessment:
       type: single_choice
+      options:
+        - id: "hybrid_semantic_vad_plus_dynamic_hangtime"
+          text: "A neural VAD that also checks the grammar, with a hangtime that adapts."
+        - id: "short_fixed_hangtime"
+          text: "A fixed 250 ms hangtime for every caller, so that each reply starts sooner."
+        - id: "long_fixed_hangtime"
+          text: "A fixed hangtime above 800 ms for every caller, so that nobody is ever cut off."
+        - id: "higher_energy_threshold"
+          text: "A higher loudness threshold, so that only strong voices count as speech."
       answer: "hybrid_semantic_vad_plus_dynamic_hangtime"
       scoring:
         max_points: 1

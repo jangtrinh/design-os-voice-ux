@@ -122,6 +122,15 @@ slides:
         filler_quiz: true
     assessment:
       type: single_choice
+      options:
+        - id: "silence_until_result"
+          text: "Stay silent until the result arrives, then answer."
+        - id: "filler_after_result"
+          text: "Say a filler as soon as the result has arrived."
+        - id: "contextual_acoustic_filler_under_300ms"
+          text: "Within 300 ms, say a short filler about the task."
+        - id: "ask_caller_to_repeat"
+          text: "Ask the caller to repeat the request while the tool runs."
       answer: "contextual_acoustic_filler_under_300ms"
       scoring:
         max_points: 1
@@ -151,6 +160,15 @@ slides:
         filler_options: true
     assessment:
       type: single_choice
+      options:
+        - id: "long_apology"
+          text: "'I am terribly sorry for the wait. I know your time is valuable, and I appreciate your patience.'"
+        - id: "checking_nonstop_flights_to_chicago"
+          text: "'Checking nonstop flights to Chicago for you right now...'"
+        - id: "technical_status"
+          text: "'Executing flight search API request. Awaiting server response.'"
+        - id: "three_beeps"
+          text: "Three robotic beeps, repeated until the result arrives"
       answer: "checking_nonstop_flights_to_chicago"
       scoring:
         max_points: 1
@@ -180,6 +198,15 @@ slides:
         timeout_error: true
     assessment:
       type: single_choice
+      options:
+        - id: "missing_filler"
+          text: "The agent said nothing before it called the database."
+        - id: "false_barge_in"
+          text: "Background noise was taken for the caller interrupting."
+        - id: "response_too_long"
+          text: "The answer was too long for the caller to remember."
+        - id: "unhandled_tool_timeout_and_missing_fallback"
+          text: "Nothing handled the timeout, and the agent had no fallback to say."
       answer: "unhandled_tool_timeout_and_missing_fallback"
       scoring:
         max_points: 1
@@ -209,6 +236,15 @@ slides:
         emergency_dispatch_context: true
     assessment:
       type: single_choice
+      options:
+        - id: "no_filler_confirm_address_directly_asap"
+          text: "No. Start confirming the address with the caller at once."
+        - id: "casual_filler"
+          text: "Yes. Say 'Looking that up for you!' while the lookup runs."
+        - id: "stay_silent_until_result"
+          text: "No. Stay silent until the lookup has finished."
+        - id: "play_hold_music"
+          text: "Yes. Play hold music until the address is found."
       answer: "no_filler_confirm_address_directly_asap"
       scoring:
         max_points: 1

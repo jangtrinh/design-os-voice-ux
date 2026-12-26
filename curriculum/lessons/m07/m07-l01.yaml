@@ -121,6 +121,15 @@ slides:
         woz_quiz: true
     assessment:
       type: single_choice
+      options:
+        - id: "measure_barge_in_latency"
+          text: "To measure how many milliseconds the agent needs to stop speaking."
+        - id: "load_test_servers"
+          text: "To find out how many calls the servers can take at once."
+        - id: "discover_unscripted_user_phrasing_and_failure_modes"
+          text: "To hear how people really phrase requests, and where they get stuck, before coding."
+        - id: "train_speech_recognizer"
+          text: "To collect recordings that train the speech recognizer."
       answer: "discover_unscripted_user_phrasing_and_failure_modes"
       scoring:
         max_points: 1
@@ -151,6 +160,15 @@ slides:
         completed_calls: 820
     assessment:
       type: single_choice
+      options:
+        - id: "11_percent"
+          text: "11%"
+        - id: "82_percent"
+          text: "82%"
+        - id: "88_percent"
+          text: "88%"
+        - id: "93_percent"
+          text: "93%"
       answer: "82_percent"
       scoring:
         max_points: 1
@@ -180,6 +198,15 @@ slides:
         ambient_traffic_surge: true
     assessment:
       type: single_choice
+      options:
+        - id: "quiet_offices"
+          text: "Office workers calling from quiet meeting rooms before they go home for the day."
+        - id: "longer_agent_replies"
+          text: "The agent's replies, which are longer after 5:00 PM."
+        - id: "weekend_callers"
+          text: "Weekend callers, who speak more casually."
+        - id: "commuter_traffic_and_subway_background_noise"
+          text: "Commuters calling from traffic and trains, with more background noise."
       answer: "commuter_traffic_and_subway_background_noise"
       scoring:
         max_points: 1
@@ -209,6 +236,15 @@ slides:
         canary_deployment_model: true
     assessment:
       type: single_choice
+      options:
+        - id: "5_percent_canary_with_tcr_circuit_breaker"
+          text: "Send 5% of calls to it, and roll back automatically if task completion drops."
+        - id: "full_cutover_at_night"
+          text: "Switch every call to it overnight, when traffic is low."
+        - id: "canary_without_rollback"
+          text: "Send 5% of calls to it, and look at the results together at the end of the month."
+        - id: "release_after_demo"
+          text: "Release it to everyone once the team has approved a demo recording."
       answer: "5_percent_canary_with_tcr_circuit_breaker"
       scoring:
         max_points: 1

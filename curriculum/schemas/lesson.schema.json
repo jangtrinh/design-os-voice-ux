@@ -26,7 +26,11 @@
       "required": ["prompt", "assessment"],
       "properties": {
         "phase": { "const": "test" },
-        "assessment": { "required": ["type", "answer", "scoring", "hints", "explanation"] }
+        "assessment": {
+          "required": ["type", "answer", "scoring", "hints", "explanation"],
+          "if": { "properties": { "type": { "const": "single_choice" } } },
+          "then": { "required": ["options"] }
+        }
       }
     },
     "hint": {
@@ -112,6 +116,19 @@
             "type": {
               "type": "string",
               "enum": ["single_choice", "multiple_choice", "region_select", "slider_tune", "node_repair", "reorder", "code_patch"]
+            },
+            "options": {
+              "description": "What the learner picks from. For single_choice, answer is the id of one of them",
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "object",
+                "required": ["id", "text"],
+                "properties": {
+                  "id": { "type": "string", "minLength": 1 },
+                  "text": { "type": "string", "minLength": 1 }
+                }
+              }
             },
             "answer": { "not": { "enum": [null, "", [], {}] } },
             "scoring": {

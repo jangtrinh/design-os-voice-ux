@@ -267,6 +267,33 @@ class SelfCheckTest(unittest.TestCase):
                 self.edit(LESSON, old, new)
                 self.assert_red("m03-l02.yaml t1: hints with a text have tiers")
 
+    def test_question_the_learner_cannot_answer(self):
+        text = (self.repo / LESSON).read_text(encoding="utf-8")
+        options = re.search(r"      options:\n((?: {8}- id: .*\n {10}text: .*\n)+)", text)
+        listed = options.group(1).splitlines(keepends=True)
+        right = next(line for line in listed if "sub_100ms" in line)
+        wrong = next(line for line in listed if "id:" in line and line != right)
+        for old, new, expected in (
+            (options.group(), "", "needs at least 3 options"),
+            (options.group(), "      options: []\n", "needs at least 3 options"),
+            (options.group(1), "".join(listed[-4:]), "needs at least 3 options"),
+            (wrong, right, "each with its own id"),
+            (listed[1], '          text: ""\n', "each with its own id and a text"),
+            (right, right.replace("sub_100ms", "sub_100ms_or_so"), "the answer 'sub_100ms' is not one of"),
+            ('      answer: "sub_100ms"\n', "", "the answer None is not one of"),
+        ):
+            with self.subTest(new):
+                (self.repo / LESSON).write_text(text, encoding="utf-8")
+                self.edit(LESSON, old, new)
+                self.assert_red("m03-l02.yaml t1: ", expected)
+
+    def test_question_of_an_unknown_type_still_needs_options(self):
+        text = (self.repo / LESSON).read_text(encoding="utf-8")
+        options = re.search(r"      options:\n(?: {8}.*\n)+", text).group()
+        self.edit(LESSON, options, "")
+        self.edit(LESSON, "type: single_choice", "type: single-choice")
+        self.assert_red("m03-l02.yaml t1: needs at least 3 options")
+
     def test_wrong_answer_that_cannot_be_retried(self):
         text = (self.repo / LESSON).read_text(encoding="utf-8")
         retry = "    - { from: feedback_incorrect, event: RETRY, to: active }\n"

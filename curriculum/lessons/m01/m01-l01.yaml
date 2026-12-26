@@ -205,6 +205,15 @@ slides:
           - { name: "TTS Audio TTFB", duration_ms: 180, status: "ok" }
     assessment:
       type: single_choice
+      options:
+        - id: "asr_too_slow"
+          text: "Speech recognition takes 250 ms to return the transcript."
+        - id: "llm_ttft_too_slow"
+          text: "The language model takes 300 ms to produce its first token."
+        - id: "vad_excessive"
+          text: "The VAD waits 1,200 ms before it closes the turn."
+        - id: "tts_too_slow"
+          text: "Speech synthesis takes 180 ms to return its first audio."
       answer: "vad_excessive"
       scoring:
         max_points: 1
@@ -236,6 +245,15 @@ slides:
         challenge_mode: true
     assessment:
       type: single_choice
+      options:
+        - id: "energy_threshold_vad"
+          text: "An energy VAD that treats every sound above a fixed level as speech."
+        - id: "webrtc_vad_mode_0"
+          text: "WebRTC VAD in Mode 0, because it keeps the most speech."
+        - id: "long_static_silence_timeout"
+          text: "A longer fixed silence timeout, so that engine noise cannot end the turn."
+        - id: "semantic_neural_vad"
+          text: "A neural VAD with semantic end-of-turn detection."
       answer: "semantic_neural_vad"
       scoring:
         max_points: 1

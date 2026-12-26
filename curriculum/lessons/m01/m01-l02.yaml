@@ -122,6 +122,15 @@ slides:
         memory_overflow: true
     assessment:
       type: single_choice
+      options:
+        - id: "working_memory_overload"
+          text: "Listeners can hold about four chunks, so most of the list is lost."
+        - id: "middle_items_remembered"
+          text: "Listeners remember the middle items and forget the first and the last."
+        - id: "barge_in_impossible_during_lists"
+          text: "The caller cannot interrupt while the agent reads a list."
+        - id: "visual_memory_limit"
+          text: "Lists are harder to follow on a screen than by ear."
       answer: "working_memory_overload"
       scoring:
         max_points: 1
@@ -152,6 +161,15 @@ slides:
         target_max_options: 2
     assessment:
       type: single_choice
+      options:
+        - id: "read_all_with_pauses"
+          text: "'You have 5 invoices: 101, 102, 103, 104 and 105. Take your time. Which one?'"
+        - id: "recommend_latest_plus_more"
+          text: "'You have 5 invoices. The newest is $150, due tomorrow. Pay this one, or list the others?'"
+        - id: "send_caller_to_url"
+          text: "'You have 5 invoices. Go to www dot example dot com slash invoices to see them.'"
+        - id: "open_question_without_options"
+          text: "'You have some invoices. What would you like to do?'"
       answer: "recommend_latest_plus_more"
       scoring:
         max_points: 1
@@ -184,6 +202,15 @@ slides:
           - { name: "Step 3: Transfer to Specialist", duration_ms: 2100, dropoff_rate: "8%" }
     assessment:
       type: single_choice
+      options:
+        - id: "step_1_greeting"
+          text: "Step 1: the greeting"
+        - id: "step_2_account_numbers"
+          text: "Step 2: reading six account numbers"
+        - id: "step_3_specialist_transfer"
+          text: "Step 3: the transfer to a specialist"
+        - id: "even_across_steps"
+          text: "No single step: callers left evenly during the call"
       answer: "step_2_account_numbers"
       scoring:
         max_points: 1
@@ -214,6 +241,15 @@ slides:
         high_cognitive_distraction: true
     assessment:
       type: single_choice
+      options:
+        - id: "read_all_results_aloud"
+          text: "Read all 14 results aloud, so the driver never looks at the screen."
+        - id: "show_full_list_to_scroll"
+          text: "Show all 14 results on the screen and ask the driver to scroll and tap."
+        - id: "announce_top_pick_plus_display_list"
+          text: "Say the best match, show the top three on the screen, and offer one quick action."
+        - id: "read_five_nearest_aloud"
+          text: "Read the five nearest results aloud, then ask the driver which of them to call first."
       answer: "announce_top_pick_plus_display_list"
       scoring:
         max_points: 1

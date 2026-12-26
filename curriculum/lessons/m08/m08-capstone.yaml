@@ -122,6 +122,15 @@ slides:
         greeting_audit: true
     assessment:
       type: single_choice
+      options:
+        - id: "greeting_too_long"
+          text: "It is longer than the 25-word limit for one breath."
+        - id: "clinic_not_named"
+          text: "It does not say which clinic the caller has reached."
+        - id: "fails_to_disclose_automated_ai_identity"
+          text: "It never says that the caller is talking to an AI."
+        - id: "too_many_questions"
+          text: "It asks for more than four pieces of information at once."
       answer: "fails_to_disclose_automated_ai_identity"
       scoring:
         max_points: 1
@@ -152,6 +161,15 @@ slides:
         slot_picker: true
     assessment:
       type: single_choice
+      options:
+        - id: "silence_then_two_slots"
+          text: "Wait 2.1 seconds in silence, then offer two time slots."
+        - id: "emit_filler_then_present_two_slots_with_branch"
+          text: "Say 'Checking Dr. Vance's schedule...', then offer two time slots and ask which is best."
+        - id: "filler_then_read_every_slot"
+          text: "Say 'Checking Dr. Vance's schedule...', then read out every open time slot for the whole week."
+        - id: "guess_slots_before_result"
+          text: "Offer two likely time slots at once, before the query returns."
       answer: "emit_filler_then_present_two_slots_with_branch"
       scoring:
         max_points: 1
@@ -182,6 +200,15 @@ slides:
         false_abort: true
     assessment:
       type: single_choice
+      options:
+        - id: "ehr_query_timeout"
+          text: "The schedule lookup timed out, so the assistant ended the call."
+        - id: "hangtime_too_long"
+          text: "The hangtime was too long, so the assistant waited too long to answer."
+        - id: "context_not_truncated"
+          text: "The assistant remembered time slots that it had never read out."
+        - id: "aggressive_energy_vad_without_phoneme_classifier"
+          text: "A VAD that measures only loudness took the cough for a spoken command."
       answer: "aggressive_energy_vad_without_phoneme_classifier"
       scoring:
         max_points: 1
@@ -212,6 +239,15 @@ slides:
         clinical_severity: "life_threatening"
     assessment:
       type: single_choice
+      options:
+        - id: "abort_flow_state_emergency_advisory_initiate_warm_nurse_transfer"
+          text: "Stop the booking, tell the patient to call 911, and start a warm transfer to a nurse."
+        - id: "finish_booking_then_advise"
+          text: "Finish the booking first, then tell the patient to call 911 if the feeling gets any worse."
+        - id: "offer_earliest_appointment"
+          text: "Offer the earliest appointment with a heart specialist."
+        - id: "ask_questions_and_diagnose"
+          text: "Ask more questions, work out the likely cause, and give advice."
       answer: "abort_flow_state_emergency_advisory_initiate_warm_nurse_transfer"
       scoring:
         max_points: 1

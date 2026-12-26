@@ -120,6 +120,15 @@ slides:
         compliance_quiz: true
     assessment:
       type: single_choice
+      options:
+        - id: "disclose_only_if_asked"
+          text: "Tell people that it is an AI only if they ask."
+        - id: "must_inform_user_they_are_interacting_with_ai"
+          text: "Tell people that they are talking to an AI."
+        - id: "use_robotic_voice"
+          text: "Use a voice that sounds clearly robotic."
+        - id: "offer_human_first"
+          text: "Let every caller choose a person before the AI speaks."
       answer: "must_inform_user_they_are_interacting_with_ai"
       scoring:
         max_points: 1
@@ -149,6 +158,15 @@ slides:
         confidence_level: 0.72
     assessment:
       type: single_choice
+      options:
+        - id: "cancel_immediately"
+          text: "'Your subscription has been cancelled.'"
+        - id: "implicit_confirmation"
+          text: "'Cancelling your monthly subscription now. Would you like a receipt by email?'"
+        - id: "explicit_confirmation_did_you_mean_cancel"
+          text: "'Did you want to cancel your monthly subscription? Please say Yes or No.'"
+        - id: "reject_as_invalid"
+          text: "'Invalid request. Please try again.'"
       answer: "explicit_confirmation_did_you_mean_cancel"
       scoring:
         max_points: 1
@@ -179,6 +197,15 @@ slides:
         fatal_risk: true
     assessment:
       type: single_choice
+      options:
+        - id: "answer_too_long"
+          text: "The answer was too long to say in one breath."
+        - id: "missing_filler"
+          text: "The bot answered without a filler while it looked up the drugs."
+        - id: "needless_confirmation"
+          text: "The bot asked for confirmation although its confidence was high."
+        - id: "hallucination_on_low_confidence_contraindication"
+          text: "The bot called a dangerous combination safe, although its confidence was low."
       answer: "hallucination_on_low_confidence_contraindication"
       scoring:
         max_points: 1
@@ -208,6 +235,15 @@ slides:
         identity_challenge: true
     assessment:
       type: single_choice
+      options:
+        - id: "immediate_direct_honest_admission"
+          text: "Say at once that it is an AI, and offer to connect a person."
+        - id: "deflect_with_a_joke"
+          text: "Make a light joke and return to the task."
+        - id: "claim_to_be_human"
+          text: "Say that it is a member of the support team."
+        - id: "ask_why_it_matters"
+          text: "Ask why the customer wants to know."
       answer: "immediate_direct_honest_admission"
       scoring:
         max_points: 1
