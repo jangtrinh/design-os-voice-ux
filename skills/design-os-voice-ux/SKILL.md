@@ -54,7 +54,7 @@ Use the terms defined in `CONTEXT.md`. For work in Vietnamese, look for the same
 2. Check the six hard-fail gates in `03-AUDIT-RUBRIC.md` first. One failed gate means not production ready, whatever the score. A gate without evidence is "not tested", not passed.
 3. Score each criterion that has evidence: a file and line, a log, a recording or a transcript. List the others as "not tested" and leave them out of the score. Do not count them as zero.
 4. Pillar 4 grades a set of design documents. If the project has none, its criteria are "not tested".
-5. Report the gates, the points earned out of the points tested (for example "41 of 62 tested points") for each pillar and in total, what was not tested, and the fixes in order of impact. Name a maturity tier only when a gate failed or all 100 points were tested.
+5. Report the gates, the points earned out of the points tested (for example "41 of 62 tested points") for each pillar and in total, what was not tested, and the fixes in order of impact. Name a maturity tier only when a gate failed, or when all six gates passed and all 100 points were tested.
 
 ## Design or specify
 
