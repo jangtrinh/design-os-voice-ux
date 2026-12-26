@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Check that this repository is complete: manifests, skill, handbook, links and lessons.
 
-It reads files, writes nothing and never opens the network. It says nothing about
-the quality of a voice agent: score that with 03-AUDIT-RUBRIC.md.
+It reads files, writes nothing and never opens the network. It reads YAML as text,
+so it finds missing, extra or reordered slides but not every YAML mistake. It says
+nothing about the quality of a voice agent: score that with 03-AUDIT-RUBRIC.md.
 
 Exit codes: 0 nothing is broken, 1 something is broken, 2 wrong command line.
 """
@@ -40,6 +41,7 @@ REQUIRED_FILES = (
     "02-AUDIT-BRIEF.md",
     "03-AUDIT-RUBRIC.md",
     "04-AUDIT-REPORT.md",
+    "curriculum/schemas/curriculum.schema.json",
     "test-vectors/audio-and-conversation-suites.yaml",
     SKILL,
 )
@@ -62,6 +64,17 @@ DOCUMENT_FOLDERS = (
 )
 MIRRORS = (("commands/doctor.md", "prompts/doctor.md"), ("llms.txt", "docs/llms.txt"))
 SLIDES = ["l1", "l2", "l3", "l4", "t1", "t2", "t3", "t4"]
+NOT_LINKS = (
+    r"(?ms)^[ \t>]*(`{3,}|~{3,})[^\n]*\n.*?^[ \t>]*\1[`~]*[ \t]*$",
+    r"(?s)<!--.*?-->",
+    r"(?<!`)(`+)(?!`)[^\n]*?(?<!`)\1(?!`)",
+)
+LINKS = (
+    r"\]\(\s*<([^>\n]+)>",
+    r"\]\(\s*((?:[^()\s<]|\([^()\s]*\))+)",
+    r"(?m)^ {0,3}\[(?!\^)[^\]\n]+\]:\s*<?([^\s>]+)",
+    r"(?i)\b(?:href|src)\s*=\s*[\"']([^\"']+)[\"']",
+)
 
 
 class Checker:
@@ -115,7 +128,7 @@ class Checker:
             if part not in self.listings[folder]:
                 return False
             folder = folder / part
-        return True
+        return target.exists()
 
     def check_plugins(self) -> None:
         versions: dict[str, str] = {}
@@ -131,9 +144,16 @@ class Checker:
             versions[rel] = str(data.get("version"))
             interface = data.get("interface")
             logo = interface.get("logo") if isinstance(interface, dict) else None
-            for key, value in (("skills", data.get("skills")), ("interface.logo", logo)):
-                if value is not None and not (isinstance(value, str) and self.exists(self.root / value)):
-                    self.fail(f"{rel}: {key} points to {value!r}, which is not in the repository")
+            for key, value, kind in (
+                ("skills", data.get("skills"), Path.is_dir),
+                ("interface.logo", logo, Path.is_file),
+            ):
+                if value is None:
+                    continue
+                path = self.root / str(value)
+                if not (isinstance(value, str) and self.exists(path) and kind(path)):
+                    wanted = "folder" if kind is Path.is_dir else "file"
+                    self.fail(f"{rel}: {key} points to {value!r}, which is not a {wanted} in the repository")
         released = re.search(r"^## \[(\d+\.\d+\.\d+)\]", self.read("CHANGELOG.md"), re.M)
         if released:
             versions["CHANGELOG.md"] = released.group(1)
@@ -154,7 +174,7 @@ class Checker:
                 continue
             source = entry.get("source")
             path = source.get("path") if isinstance(source, dict) else source
-            if not isinstance(path, str) or not self.exists(self.root / path / "skills" / SLUG / "SKILL.md"):
+            if not isinstance(path, str) or not path or not self.exists(self.root / path / "skills" / SLUG / "SKILL.md"):
                 self.fail(f"{rel}: source {path!r} does not lead to {SKILL}")
 
     def check_skills(self) -> None:
@@ -180,9 +200,11 @@ class Checker:
 
     def check_skill_covers_handbook(self) -> None:
         skill = self.read(SKILL)
+        ignore = self.root / ".gitignore"
+        local = ignore.read_text(encoding="utf-8").splitlines() if ignore.is_file() else []
         for path in sorted(self.root.glob("0[1-9]-*/**/*.md")):
             chapter = path.relative_to(self.root).as_posix()
-            if chapter not in skill:
+            if chapter.split("/")[0] + "/" not in local and f"`{chapter}`" not in skill:
                 self.fail(f"{SKILL} never mentions {chapter}, so no agent will open it")
 
     def check_documents(self) -> None:
@@ -194,15 +216,15 @@ class Checker:
             paths += found
         for path in paths:
             rel = path.relative_to(self.root).as_posix()
-            text = re.sub(r"```.*?```|~~~.*?~~~|<!--.*?-->|`[^`\n]*`", "", self.read(rel), flags=re.S)
-            links = re.findall(r"\]\(\s*<([^>\n]+)>", text)
-            links += re.findall(r"\]\(\s*((?:[^()\s<]|\([^()\s]*\))+)", text)
-            links += re.findall(r"\b(?:href|src)=\"([^\"]+)\"", text)
-            for link in links:
+            text = self.read(rel)
+            for pattern in NOT_LINKS:
+                text = re.sub(pattern, "", text)
+            for link in [link for pattern in LINKS for link in re.findall(pattern, text)]:
                 target = unquote(link.split("#")[0].split("?")[0])
                 if not target or re.match(r"[a-z][a-z0-9+.-]*:|//|\{", target, re.I):
                     continue
-                if not self.exists(path.parent / target):
+                base = self.root if target.startswith("/") else path.parent
+                if not self.exists(base / target.lstrip("/")):
                     self.fail(f"dead link in {rel}: {link}")
 
     def check_curriculum(self) -> None:
@@ -229,10 +251,12 @@ class Checker:
             text = self.read(rel)
             if rel not in lessons or not text.strip():
                 continue
-            slides = re.findall(r"^\s*- id:\s*([lt]\d)\s*$", text, re.M)
+            block = re.search(r"^slides:[^\n]*\n(?:\s*#[^\n]*\n)*( *)- .*?(?=^[^\s#]|\Z)", text, re.M | re.S)
+            entry = rf"^{block.group(1)}- id:\s*[\"']?([\w-]+)" if block else ""
+            slides = re.findall(entry, block.group(), re.M) if block else []
             if slides != SLIDES:
                 self.fail(f"{rel}: slides are {slides}, expected {SLIDES}")
-            for widget in sorted(set(re.findall(r"^\s*widget:\s*(\S+)", text, re.M)) - widgets):
+            for widget in sorted(set(re.findall(r"^\s*widget:\s*[\"']?([\w-]+)", text, re.M)) - widgets):
                 self.fail(f"{rel}: widget {widget!r} is not in curriculum/widgets/widget-registry.yaml")
 
     def run(self) -> list[str]:
