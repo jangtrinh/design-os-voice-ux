@@ -1,6 +1,6 @@
 {
   "name": "design-os-voice-ux",
-  "description": "Production engineering handbook, full-duplex barge-in state machines, sub-500ms latency budgets, and 6-dimension audit rubric for real-time voice AI agents.",
+  "description": "Handbook for designing and auditing real-time voice AI agents: turn-taking and barge-in, a stage-by-stage latency budget, error repair, and a 100-point audit rubric with 6 hard-fail gates.",
   "version": "1.0.0",
   "author": {
     "name": "Jang Trinh",
@@ -21,8 +21,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "DESIGN:OS Voice UX",
-    "shortDescription": "Production engineering handbook, full-duplex barge-in state machines, sub-500ms latency budgets, and 6-dimension audit rubric for real-time voice AI agents.",
-    "longDescription": "Design and audit voice AI experiences that handle interruptions gracefully, mask tool-call latency with natural earcons/fillers, and degrade cleanly across noisy mobile networks.",
+    "shortDescription": "Handbook for designing and auditing real-time voice AI agents: turn-taking and barge-in, a stage-by-stage latency budget, error repair, and a 100-point audit rubric with 6 hard-fail gates.",
+    "longDescription": "A handbook and an agent skill that opens the right chapter: interruptions, latency, slow tool calls, error repair, echo, mobile networks, and rules for healthcare, banking, in-car and phone agents. Documentation only, with no runnable voice code.",
     "developerName": "DESIGN:OS",
     "category": "Developer Tools",
     "capabilities": [
@@ -32,9 +32,9 @@
     "websiteURL": "https://jangtrinh.github.io/design-os-voice-ux/",
     "privacyPolicyURL": "https://github.com/jangtrinh/design-os-voice-ux/blob/main/PRIVACY.md",
     "defaultPrompt": [
-      "Audit our WebRTC voice agent architecture against the 6-dimension Voice UX rubric (latency, barge-in FSM, turn-taking, and error recovery).",
-      "Design a full-duplex barge-in finite state machine with acoustic echo cancellation guards and <200ms TTS cut-off.",
-      "Create a tool-call latency choreography spec for a voice banking agent when downstream API calls take 800ms–2500ms."
+      "Audit our WebRTC voice agent against the 100-point Voice UX rubric. Check the six hard-fail gates first.",
+      "Design a full-duplex barge-in state model with echo guards that stops speech in under 100 ms.",
+      "Write a tool-call latency plan for a voice banking agent whose API calls take 800 to 2500 ms."
     ],
     "brandColor": "#202020",
     "logo": "./docs/images/cover.png"

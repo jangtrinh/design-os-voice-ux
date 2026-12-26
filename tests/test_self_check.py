@@ -187,6 +187,24 @@ class SelfCheckTest(unittest.TestCase):
         self.assertGreater(len(names), 20)
         self.assertEqual([n for n in names if not (skill.parent / "references" / n).is_file()], [])
 
+    def test_numbers_in_the_readme_match_the_files(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        manifest = (ROOT / "01-MANIFEST.md").read_text(encoding="utf-8")
+        vectors = (ROOT / "test-vectors/audio-and-conversation-suites.yaml").read_text(encoding="utf-8")
+        checklist = (ROOT / "06-checklists-and-heuristics/vui-design-checklist.md").read_text(encoding="utf-8")
+        facts = {
+            "all 26 documents": len(re.findall(r"^\| \*\*[A-Z]+\d+\*\*", manifest, re.M)),
+            "24 chapters": len(list(ROOT.glob("0[1-9]-*/**/*.md"))),
+            "14 lessons": len(list(ROOT.glob("curriculum/lessons/*/*.yaml"))),
+            "translation of 15 chapters": len(list(ROOT.glob("vi/0[1-9]-*/**/*.md"))),
+            "9 cases in YAML": len(re.findall(r"^  - id: (?:ACOU|CONV)", vectors, re.M)),
+            "25-item launch checklist": len(re.findall(r"^- \[ \]", checklist, re.M)),
+        }
+        for claim, count in facts.items():
+            with self.subTest(claim):
+                self.assertIn(claim, readme)
+                self.assertEqual(int(re.search(r"\d+", claim).group()), count)
+
     def test_command_line(self):
         self.assertEqual(self.run_check("--help").returncode, 0)
         self.assertIn("usage", self.run_check("--help").stdout)

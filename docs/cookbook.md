@@ -1,32 +1,29 @@
-# `design-os-voice-ux` Prompt & CLI Cookbook
+# `design-os-voice-ux` prompt cookbook
 
-Copy-paste recipes for **DESIGN:OS Voice UX** (`skills/design-os-voice-ux/SKILL.md`).
+Prompts to copy into your coding agent once the skill is installed. The skill opens the chapter each one needs.
 
----
+## Audit
 
-## 1. Generate & Scaffold
+> "Audit our WebRTC voice agent against the 100-point Voice UX rubric. Check the six hard-fail gates first."
 
-> "Audit our WebRTC voice agent architecture against the 6-dimension Voice UX rubric (latency, barge-in FSM, turn-taking, and error recovery)."
+> "Go through the 25-item launch checklist for our voice agent. For each item, show the evidence or write 'not tested'."
 
-## 2. Audit & Verify
+## Design
 
-> "Design a full-duplex barge-in finite state machine with acoustic echo cancellation guards and <200ms TTS cut-off."
+> "Design a full-duplex barge-in state model with echo guards that stops speech in under 100 ms."
 
-## 3. Export & Automate
+> "Our agent hears its own voice on laptop speakers and interrupts itself. Find the likely causes and fixes."
 
-> "Create a tool-call latency choreography spec for a voice banking agent when downstream API calls take 800ms–2500ms."
+## Specify
 
----
+> "Write a tool-call latency plan for a voice banking agent whose API calls take 800 to 2500 ms."
 
-## 4. CLI & Diagnostic Commands
+> "Write re-prompts for a booking agent for the first, second and third time it does not understand the caller."
+
+## Check the repository
+
+In a clone, this checks that the manifests, skill, links and lessons are complete. It does not look at your voice agent.
 
 ```bash
-# Run deterministic offline self-check
-python3 scripts/self_check.py
-
-# Run primary domain verification / workflow
-python3 scripts/self_check.py
-
-# Run primary CLI command
 python3 scripts/self_check.py
 ```

@@ -2,6 +2,17 @@
 
 All notable changes to `design-os-voice-ux` are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- The skill now opens the handbook. Before, it named none of the chapters.
+- The install steps for Codex, Gemini CLI, Antigravity and other agents now copy the handbook together with the skill. Reinstall to get it.
+- `scripts/self_check.py` fails when a manifest, the skill, a chapter, a link or a lesson is missing or broken, and rejects unknown options.
+
+### Changed
+- The README, manifests, `llms.txt` and cookbook describe what is in the repository: a 100-point rubric with 4 pillars and 6 gates instead of a "6-dimension" one, and documents instead of deterministic gates for state machines and latency.
+- In Claude Code, the doctor command is `/design-os-voice-ux:doctor`. Plain `/doctor` runs Claude Code's own command.
+
 ## [1.0.0] - 2026-10-14
 
 ### Added
