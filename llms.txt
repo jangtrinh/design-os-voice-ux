@@ -1,19 +1,18 @@
 # design-os-voice-ux
 
-> Source-available Voice UX & AI Agent Architecture reference: full-duplex barge-in FSMs, sub-500ms latency budgets, tool-call filler choreography, and 6-dimension audit rubric.
+> Handbook for designing and auditing real-time voice AI agents: turn-taking and barge-in, a stage-by-stage latency budget, error repair, and a 100-point audit rubric with 6 hard-fail gates.
 
-Production engineering handbook & interactive audit rubric for real-time voice AI agents.
+Source-available under PolyForm Shield 1.0.0. It is documentation plus an agent skill, not a voice library: the state models and budgets are diagrams and tables, not runnable code.
 
 ## Documentation
 
-- [Overview](https://jangtrinh.github.io/design-os-voice-ux/): Main project overview, features, and evidence.
-- [Repository](https://github.com/jangtrinh/design-os-voice-ux): GitHub repository, source code, and release tags.
-
-## Core Features & Architecture
-
-- **Primary Interface**: CLI and programmatic API.
-- **Verification Gates**: Rigorous automated checks with reproducible evidence.
-- **Deterministic Workflows**: Predictable outputs and contract enforcement.
+- [Overview](https://jangtrinh.github.io/design-os-voice-ux/): Project page.
+- [Repository](https://github.com/jangtrinh/design-os-voice-ux): The handbook, the agent skill and the lessons.
+- [List of documents](https://github.com/jangtrinh/design-os-voice-ux/blob/main/01-MANIFEST.md): The 26 core documents with purpose and audience.
+- [Audit rubric](https://github.com/jangtrinh/design-os-voice-ux/blob/main/03-AUDIT-RUBRIC.md): 100 points over 4 pillars and 6 hard-fail gates.
+- [Turn-taking and barge-in](https://github.com/jangtrinh/design-os-voice-ux/blob/main/02-interaction-patterns/turn-taking-and-barge-in.md): State model for interruptions.
+- [Latency budgets](https://github.com/jangtrinh/design-os-voice-ux/blob/main/03-conversational-design-system/latency-budgets.md): 350 ms split by stage, and fillers for slow calls.
+- [Vietnamese version](https://github.com/jangtrinh/design-os-voice-ux/blob/main/vi/README.md): Translation of 15 chapters.
 
 ## DESIGN:OS Ecosystem
 
@@ -27,6 +26,6 @@ Production engineering handbook & interactive audit rubric for real-time voice A
 - [Apple Design OS](https://jangtrinh.github.io/design-os-apple/): Native SwiftUI 6.2 component system for iOS, iPadOS & macOS.
 - [Agent Teacher](https://jangtrinh.github.io/design-os-pedagogy/): Evidence-graded pedagogy library and curriculum tree runtime.
 - [Origami CAD](https://jangtrinh.github.io/design-os-origami/): Parametric packaging dielines, spot-color PDFs & 3D fold previews.
-- [Voice UX & AI Agent Architecture](https://jangtrinh.github.io/design-os-voice-ux/): Full-duplex barge-in FSMs & sub-500ms voice specs.
+- [Voice UX & AI Agent Architecture](https://jangtrinh.github.io/design-os-voice-ux/): Handbook and 100-point audit rubric for real-time voice agents.
 - [Code2Flow](https://jangtrinh.github.io/design-os-code2flow/): Local-first codebase-to-user-flow audit CLI across 7 UI frameworks.
 - [Generative UI](https://jangtrinh.github.io/design-os-generative-ui/): Streaming interactive visual runtime with morphdom & WebGL.

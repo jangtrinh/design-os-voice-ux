@@ -1,8 +1,10 @@
-# DESIGN:OS Voice UX & AI Agent Architecture (`design-os-voice-ux`)
+# DESIGN:OS Voice UX (`design-os-voice-ux`)
 
-**Production engineering handbook, full-duplex barge-in state machines, sub-500ms latency budgets, and 6-dimension audit rubric for real-time voice AI agents.**
+**A handbook for designing and auditing real-time voice AI agents: turn-taking and barge-in, a stage-by-stage latency budget, error repair, and a 100-point audit rubric with 6 hard-fail gates.**
 
-Design and audit voice AI experiences that handle interruptions gracefully, mask tool-call latency with natural earcons/fillers, and degrade cleanly across noisy mobile networks.
+It comes with an agent skill, so your coding agent opens the right chapter when you ask. It is documentation, not a voice library: there is no runnable state machine or latency meter here.
+
+[Bản tiếng Việt](vi/README.md)
 
 <p align="center">
   <img src="docs/images/cover.png" alt="DESIGN:OS Voice UX — 2:1 Axonometric Technical Architecture" width="840">
@@ -11,7 +13,6 @@ Design and audit voice AI experiences that handle interruptions gracefully, mask
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm_Shield_1.0.0-202020?style=flat-square&labelColor=202020&color=444444" alt="PolyForm Shield 1.0.0 License"></a>
   <img src="https://img.shields.io/badge/Claude_Code_%C2%B7_Codex_%C2%B7_Gemini_%C2%B7_Antigravity-skill-202020?style=flat-square&labelColor=202020&color=444444" alt="Compatible agents">
-  <a href="commands/doctor.md"><img src="https://img.shields.io/badge/diagnostics-%2Fdoctor-202020?style=flat-square&labelColor=202020&color=444444" alt="Doctor command"></a>
   <a href="https://jangtrinh.github.io/design-os-voice-ux/"><img src="https://img.shields.io/badge/live_docs-GitHub_Pages-202020?style=flat-square&labelColor=202020&color=444444" alt="Live GitHub Pages"></a>
   <a href="https://buymeacoffee.com/jangtrinh"><img src="https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?style=flat-square&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee"></a>
 </p>
@@ -24,21 +25,20 @@ Design and audit voice AI experiences that handle interruptions gracefully, mask
 
 ## Why this exists
 
-Most voice AI demos work in a quiet room when the user speaks in complete sentences and waits politely, then collapse in production when users interrupt (`barge-in`), pause mid-thought, or trigger slow tool calls. **`design-os-voice-ux`** codifies the systems engineering and interaction design required for sub-500ms full-duplex voice agents.
+Many voice demos work in a quiet room, where the user speaks in full sentences and waits. They break in production, when people interrupt, pause mid-thought or wait on a slow tool call. This handbook collects the design rules and targets for those moments in one place, with a rubric to check an agent against them.
 
-| Dimension | Generic AI / Manual Workflow | DESIGN:OS Voice UX (`DESIGN:OS`) |
+| Topic | Common failure | What the handbook gives you |
 | :--- | :--- | :--- |
-| **Turn-Taking & Barge-In** | Half-duplex walkie-talkie pipelines that talk over the user | Full-duplex FSM with VAD debounce and <200ms TTS cancellation |
-| **Latency Budgeting** | Unbounded 3-second silences while waiting for LLM + TTS | Stage-by-stage p50/p95 latency budgets (VAD + STT + LLM TTFT + TTS first byte < 500ms) |
-| **Tool-Call Handling** | Dead air while an external API executes | Tiered acoustic fillers, progress earcons, and async state confirmation |
-| **Modality Handoff** | Forcing voice to read out 16-digit URLs or tables | Multimodal voice + visual card synchronization for high-density data |
-| **Privacy & Telemetry** | Opaque cloud telemetry or unverified third-party APIs | **Zero telemetry** — 100% local execution ([`PRIVACY.md`](PRIVACY.md) audited) |
+| **Turn-taking and barge-in** | The agent talks over the user | A state model for interruptions while listening, thinking, speaking and calling a tool, with a stop target under 100 ms |
+| **Latency** | Seconds of silence before each reply | A budget for each stage, 350 ms in total |
+| **Tool calls** | Dead air while an API runs | Three levels of fillers: short acknowledgement, spoken progress, quiet pulse |
+| **Voice with a screen** | Long lists and tables read aloud | Rules for what moves to the screen |
 
 ---
 
 ## Quickstart
 
-### 1. Install the plugin or CLI
+### 1. Install the plugin
 
 **In Claude Code:**
 
@@ -47,52 +47,54 @@ Most voice AI demos work in a quiet room when the user speaks in complete senten
 /plugin install design-os-voice-ux@design-os-voice-ux
 ```
 
-**Or from your terminal (Codex, Gemini CLI, Antigravity, OpenCode, or standalone CLI):**
-
-```bash
-git clone https://github.com/jangtrinh/design-os-voice-ux.git
-cd design-os-voice-ux
-python3 scripts/self_check.py
-```
+For Codex, Gemini CLI, Antigravity and other agents, see [Installation](#installation).
 
 ### 2. Ask in plain English
 
-Open your project in your AI coding agent and describe what you need:
+Open your project in your coding agent and describe what you need:
 
-> "Audit our WebRTC voice agent architecture against the 6-dimension Voice UX rubric (latency, barge-in FSM, turn-taking, and error recovery)."
+> "Audit our WebRTC voice agent against the 100-point Voice UX rubric. Check the six hard-fail gates first."
 
-> "Design a full-duplex barge-in finite state machine with acoustic echo cancellation guards and <200ms TTS cut-off."
+> "Design a full-duplex barge-in state model with echo guards that stops speech in under 100 ms."
 
-> "Create a tool-call latency choreography spec for a voice banking agent when downstream API calls take 800ms–2500ms."
+> "Write a tool-call latency plan for a voice banking agent whose API calls take 800 to 2500 ms."
 
-### 3. Verify your setup
+### 3. Or read it yourself
 
-```bash
-python3 scripts/self_check.py
-```
+Start with the [audit rubric](03-AUDIT-RUBRIC.md) or the [list of the 26 core documents](01-MANIFEST.md).
 
 ---
 
 ## What it makes
 
-Every deliverable produced by `design-os-voice-ux` is backed by a deterministic verification gate rather than freehand AI guesswork.
+| You get | What it is | What it is not |
+| :--- | :--- | :--- |
+| **[Audit rubric](03-AUDIT-RUBRIC.md)** | 100 points over 4 pillars, plus 6 hard-fail gates. You or your agent score it from evidence | A program that scores for you |
+| **[Interruption state model](02-interaction-patterns/turn-taking-and-barge-in.md)** | A state diagram and a table of what to do in each state | Code you can run |
+| **[Latency budget](03-conversational-design-system/latency-budgets.md)** | 4 stages that add up to 350 ms, with a way to reach each | A measurement of your agent |
+| **[Quality scorecard](benchmarks/voice-quality-scorecard.md)** | Targets in 6 layers, for teams that already measure word error rate, latency and task completion | The same scale as the audit rubric |
+| **[Test cases](test-vectors/audio-and-conversation-suites.yaml)** | 9 cases in YAML, 4 for sound conditions and 5 for conversation | Audio files or a test runner |
+| **[Curriculum](curriculum/README.md)** | 14 lessons written as YAML, with schemas | A lesson player |
 
-<p align="center">
-  <img src="docs/images/cover.png" alt="DESIGN:OS Voice UX Output Specimen" width="840"><br>
-  <sub>Prompt: <code>"Audit our WebRTC voice agent architecture against the 6-dimension Voice UX rubric (latency, barge-in FSM, turn-taking, and error recovery)."</code></sub>
-</p>
+### The handbook
 
-| Deliverable / Mode | Best for | Output Format | Verification Gate |
-| :--- | :--- | :--- | :--- |
-| **Full-Duplex Barge-In FSM** | Specifying exact state transitions across `LISTENING`, `THINKING`, `SPEAKING`, and `INTERRUPTED` | `State Machine Spec + Mermaid` | `Zero deadlocks or double-talk states` |
-| **Sub-500ms Latency Budget** | Allocating millisecond budgets across transport, VAD, ASR, LLM, and streaming TTS | `Latency Budget Table` | `p50 <= 500ms / p95 <= 900ms gate` |
-| **6-Dimension Voice UX Audit** | Scoring an existing voice agent across turn-taking, prosody, repair, and safety | `Scored Audit Report` | `6-dimension rubric verification` |
+| Part | Chapters |
+| :--- | :--- |
+| **1. Foundations** | [Mental models](01-foundations/mental-models-and-affordance.md) · [Conversational psychology](01-foundations/conversational-psychology.md) · [Heuristics](01-foundations/vui-heuristics.md) · [Microphones and noise](01-foundations/microphone-snr-acoustic-front-end.md) |
+| **2. Interaction patterns** | [Turn-taking and barge-in](02-interaction-patterns/turn-taking-and-barge-in.md) · [Error recovery](02-interaction-patterns/error-recovery-and-repair.md) · [Earcons](02-interaction-patterns/audio-feedback-and-earcons.md) · [Voice with a screen](02-interaction-patterns/multimodal-handshake.md) · [Echo control](02-interaction-patterns/deep-acoustics/aec-echo-control.md) · [Opus and jitter](02-interaction-patterns/deep-acoustics/opus-jitter-resilience.md) · [Semantic endpointing](02-interaction-patterns/deep-acoustics/semantic-vad-endpointing.md) |
+| **3. Design system** | [Persona and tone](03-conversational-design-system/persona-and-tone.md) · [Prompts and dialog](03-conversational-design-system/prompt-and-dialog-engineering.md) · [Latency budgets](03-conversational-design-system/latency-budgets.md) · [Prosody](03-conversational-design-system/s2s-prosody-expression.md) |
+| **Industries** | [Healthcare](03-conversational-design-system/verticals/healthcare-hipaa.md) · [Banking](03-conversational-design-system/verticals/banking-voice-biometrics.md) · [In-car](03-conversational-design-system/verticals/automotive-infotainment.md) · [Telephony](03-conversational-design-system/verticals/telephony-sip-ivr.md) |
+| **4. Benchmarks** | [Products compared](04-benchmarks-and-case-studies/industry-benchmarks.md) · [Open-source tools](04-benchmarks-and-case-studies/open-source-repos-and-tools.md) |
+| **5. Trade-offs** | [Five-persona debate](05-debate-and-tradeoffs/5-persona-debate.md) |
+| **6. Checks** | [25-item launch checklist](06-checklists-and-heuristics/vui-design-checklist.md) · [Usability testing](06-checklists-and-heuristics/usability-testing-protocol.md) |
+| **Evidence** | [Good and bad transcripts](examples/good-vs-bad/transcripts-comparison.md) · [Reference architectures](architectures/voice-reference-architectures.md) |
+| **Reference** | [Glossary](CONTEXT.md) · [Audit brief](02-AUDIT-BRIEF.md) · [Audit report of this handbook](04-AUDIT-REPORT.md) |
 
 ---
 
 ## Installation
 
-Choose the setup that matches your AI coding agent. Every option installs the same canonical skill (`skills/design-os-voice-ux/SKILL.md`) and `/doctor` diagnostic suite.
+Every option installs the skill together with the handbook it opens.
 
 ### Claude Code
 
@@ -103,52 +105,44 @@ Run these two commands inside Claude Code:
 /plugin install design-os-voice-ux@design-os-voice-ux
 ```
 
-### OpenAI Codex
+### Codex, Gemini CLI, Antigravity and other agents
 
-Install to your personal Codex skills directory:
+Change `SKILL_DIR` in the first line to the folder your agent reads, then run the block:
 
-```bash
-git clone https://github.com/jangtrinh/design-os-voice-ux.git /tmp/design-os-voice-ux
-mkdir -p ~/.codex/skills/design-os-voice-ux ~/.codex/prompts
-cp -R /tmp/design-os-voice-ux/skills/design-os-voice-ux/* ~/.codex/skills/design-os-voice-ux/
-cp /tmp/design-os-voice-ux/prompts/doctor.md ~/.codex/prompts/design-os-voice-ux-doctor.md
-rm -rf /tmp/design-os-voice-ux
-```
-
-### Gemini CLI & Google Antigravity
+| Agent | `SKILL_DIR` |
+| :--- | :--- |
+| Codex | `$HOME/.codex/skills/design-os-voice-ux` |
+| Gemini CLI, Google Antigravity | `$HOME/.gemini/skills/design-os-voice-ux` |
+| OpenCode, Cursor, Windsurf and others that read `~/.agents` | `$HOME/.agents/skills/design-os-voice-ux` |
 
 ```bash
-git clone https://github.com/jangtrinh/design-os-voice-ux.git /tmp/design-os-voice-ux
-mkdir -p ~/.gemini/skills/design-os-voice-ux
-cp -R /tmp/design-os-voice-ux/skills/design-os-voice-ux/* ~/.gemini/skills/design-os-voice-ux/
-rm -rf /tmp/design-os-voice-ux
+(SKILL_DIR="$HOME/.codex/skills/design-os-voice-ux"
+SRC=$(mktemp -d) && trap 'rm -rf "$SRC"' EXIT &&
+git clone --depth 1 https://github.com/jangtrinh/design-os-voice-ux.git "$SRC" &&
+mkdir -p "$SKILL_DIR/references" &&
+cp -R "$SRC"/0* "$SRC"/{CONTEXT.md,architectures,benchmarks,curriculum,examples,test-vectors,vi} "$SKILL_DIR/references/" &&
+cp "$SRC/skills/design-os-voice-ux/SKILL.md" "$SKILL_DIR/" &&
+ls "$SKILL_DIR/SKILL.md" "$SKILL_DIR/references/01-MANIFEST.md")
 ```
 
-### OpenCode, Cursor, Windsurf & Other Agent Harnesses
-
-```bash
-git clone https://github.com/jangtrinh/design-os-voice-ux.git /tmp/design-os-voice-ux
-mkdir -p ~/.agents/skills/design-os-voice-ux
-cp -R /tmp/design-os-voice-ux/skills/design-os-voice-ux/* ~/.agents/skills/design-os-voice-ux/
-rm -rf /tmp/design-os-voice-ux
-```
+The install worked if the block prints two file paths. It copies under 1 MB of text and leaves out the 20 MB of illustrations, so pictures do not show in the copied chapters.
 
 <details>
-<summary>Verify or uninstall</summary>
+<summary>Check or uninstall</summary>
 
-**Verify installation:**
+**Check:** in Claude Code, run `/design-os-voice-ux:doctor`. Plain `/doctor` is Claude Code's own command. In a clone, run `python3 scripts/self_check.py`.
 
-```bash
-python3 scripts/self_check.py
-```
-
-Or run `/doctor` inside Claude Code / Codex to inspect installed skill paths, plugin manifests, and gate health.
-
-**Uninstall:**
+**Uninstall from Claude Code:**
 
 ```bash
-rm -rf ~/.claude/skills/design-os-voice-ux ~/.codex/skills/design-os-voice-ux ~/.gemini/skills/design-os-voice-ux ~/.agents/skills/design-os-voice-ux
+claude plugin uninstall design-os-voice-ux@design-os-voice-ux
 ```
+
+```bash
+claude plugin marketplace remove design-os-voice-ux
+```
+
+**Uninstall a copied skill:** delete the folder you set as `SKILL_DIR`.
 
 </details>
 
@@ -156,78 +150,35 @@ rm -rf ~/.claude/skills/design-os-voice-ux ~/.codex/skills/design-os-voice-ux ~/
 
 ## Usage & Prompt Cookbook
 
-Once installed, `skills/design-os-voice-ux/SKILL.md` activates automatically when your prompt matches its domain triggers. Browse [`docs/cookbook.md`](docs/cookbook.md) for copy-paste prompt recipes.
-
-**Generate & Scaffold**
-
-```text
-"Audit our WebRTC voice agent architecture against the 6-dimension Voice UX rubric (latency, barge-in FSM, turn-taking, and error recovery)."
-```
-
-**Audit & Verify**
-
-```text
-"Design a full-duplex barge-in finite state machine with acoustic echo cancellation guards and <200ms TTS cut-off."
-```
-
-**Export & Automate**
-
-```text
-"Create a tool-call latency choreography spec for a voice banking agent when downstream API calls take 800ms–2500ms."
-```
+Once installed, the skill activates when a request is about voice or conversational agents. Copy ready-made prompts from [`docs/cookbook.md`](docs/cookbook.md).
 
 ---
 
 ## Commands & Diagnostics
 
-| Command | Environment | What it does |
+| Command | Where | What it does |
 | :--- | :--- | :--- |
-| `/doctor` | Claude Code / Codex | Read-only diagnostic check of installed skill paths, plugin manifests, and runtime prerequisites |
-| `python3 scripts/self_check.py` | Terminal / CI | Deterministic offline verification of manifests, skill contracts, and governance files |
-| `python3 scripts/self_check.py` | Terminal / CI | Verify Voice UX skill contracts, rubric references, and AI-Ready repository delivery files |
+| `/design-os-voice-ux:doctor` | Claude Code | Checks that the plugin and its handbook are installed completely. Changes nothing |
+| `python3 scripts/self_check.py` | A clone, or CI | Checks this repository's manifests, skill, links and lessons, offline |
+
+Neither command looks at your voice agent.
 
 ---
 
 ## How it works
 
-1. **Intent Routing** — Your AI agent matches your request against `skills/design-os-voice-ux/SKILL.md` frontmatter triggers.
-2. **Progressive Context Loading** — Only the entry-point `SKILL.md` router loads initially; detailed recipes and scripts load on demand.
-3. **Deterministic Execution** — Domain scripts and contracts execute locally with reproducible inputs and outputs.
-4. **Gate Verification** — `scripts/self_check.py` and domain verifiers (`python3 scripts/self_check.py`) validate the artifact before completion.
-5. **Zero-Telemetry Delivery** — Verified files are written directly to your workspace with zero external network calls.
-
-```text
-User Prompt / CLI Invocation
-            │
-            ▼
-┌───────────────────────────────────────────────┐
-│ skills/design-os-voice-ux/SKILL.md
-│ Progressive disclosure router & hard rules    │
-└───────────┬───────────────────────────────────┘
-            │ loads on demand
-            ▼
-┌───────────────────────────────────────────────┐
-│ python3 scripts/self_check.py
-│ Deterministic build & contract enforcement    │
-└───────────┬───────────────────────────────────┘
-            │ verifies
-            ▼
-┌───────────────────────────────────────────────┐
-│ python3 scripts/self_check.py + /doctor       │
-│ Zero-telemetry local verification gate        │
-└───────────────────────────────────────────────┘
-```
+1. **You ask.** Your agent matches the request to the skill's description.
+2. **The skill points.** `SKILL.md` maps the request to one or two chapters.
+3. **The agent reads those chapters** and answers from them. It names the document behind each target.
 
 ### What loads when
 
-`design-os-voice-ux` uses progressive context disclosure so your agent's context window stays fast and focused:
-
 | File | Loaded when |
 | :--- | :--- |
-| `skills/design-os-voice-ux/SKILL.md` | Always (~100–150 lines) — routing rules, triggers, and execution workflow |
-| `docs/cookbook.md` | When selecting multi-step prompt recipes or domain patterns |
-| `commands/doctor.md` / `prompts/doctor.md` | Only when running `/doctor` diagnostics |
-| `llms.txt` | When indexed by AI answer engines, RAG pipelines, or repo crawlers |
+| `skills/design-os-voice-ux/SKILL.md` | A request is about voice or conversational agents. Under 100 lines |
+| A chapter of the handbook | The request needs that chapter |
+| `commands/doctor.md` | You run the doctor command |
+| `llms.txt` | A search engine or another tool indexes the project |
 
 ---
 
@@ -235,36 +186,21 @@ User Prompt / CLI Invocation
 
 ```text
 design-os-voice-ux/
-├── .claude-plugin/
-│   ├── plugin.json                 # Claude Code plugin manifest
-│   └── marketplace.json            # Claude Code marketplace catalog
-├── .codex-plugin/
-│   └── plugin.json                 # OpenAI Codex plugin & interface manifest
-├── .agents/
-│   └── plugins/marketplace.json    # Cross-agent local plugin registry
-├── .factory-plugin/
-│   ├── plugin.json                 # Factory / Droid plugin manifest
-│   └── marketplace.json            # Factory marketplace metadata
-├── skills/
-│   └── design-os-voice-ux/
-│       └── SKILL.md                # Canonical agent skill entrypoint
-├── commands/
-│   └── doctor.md                   # /doctor diagnostic slash command
-├── prompts/
-│   └── doctor.md                   # Codex diagnostic prompt mirror
-├── scripts/
-│   └── self_check.py               # Deterministic repository & skill self-check
-├── docs/
-│   ├── cookbook.md                 # Copy-paste prompt recipes by job
-│   └── llms.txt                    # GEO / LLM discovery index
-├── PRIVACY.md                      # Zero-telemetry & local-first privacy commitment
-├── SECURITY.md                     # Vulnerability disclosure & security policy
-├── CONTRIBUTING.md                 # Contribution workflow & verification rules
-├── CODE_OF_CONDUCT.md              # Contributor Covenant code of conduct
-├── CHANGELOG.md                    # Release history
-├── llms.txt                        # Root LLM indexing manifest
-├── LICENSE                         # PolyForm Shield 1.0.0
-└── README.md
+├── 01-MANIFEST.md                  # List of the 26 core documents
+├── 02-AUDIT-BRIEF.md               # Scope and failure modes of the audit
+├── 03-AUDIT-RUBRIC.md              # 100 points, 4 pillars, 6 hard-fail gates
+├── 04-AUDIT-REPORT.md              # The rubric applied to this handbook
+├── CONTEXT.md                      # Glossary
+├── 01-foundations/ … 06-checklists-and-heuristics/   # 24 chapters
+├── architectures/ benchmarks/ examples/ test-vectors/
+├── curriculum/                     # 14 lessons in YAML, with schemas
+├── vi/                             # Vietnamese translation of 15 chapters
+├── skills/design-os-voice-ux/      # The agent skill
+├── commands/ prompts/              # The doctor command
+├── scripts/self_check.py           # Repository check
+├── tests/                          # Tests of that check
+├── docs/                           # Project page and cookbook
+└── .claude-plugin/ .codex-plugin/ .agents/ .factory-plugin/   # Host manifests
 ```
 
 ---
@@ -274,9 +210,14 @@ design-os-voice-ux/
 ### It's working if...
 
 - `python3 scripts/self_check.py` prints `ok: design-os-voice-ux self-check passed (design-os-voice-ux)` and exits `0`.
-- `python3 scripts/self_check.py` passes with zero contract or test regressions.
-- Your AI coding agent loads `skills/design-os-voice-ux/SKILL.md` automatically when given any prompt from [`docs/cookbook.md`](docs/cookbook.md).
-- Network traffic during execution remains zero (guaranteed by [`PRIVACY.md`](PRIVACY.md)).
+- Your agent opens a chapter of the handbook before it answers, and names it.
+- An audit lists evidence for each score, and says what was not tested.
+
+### Known limits
+
+- Targets differ between documents. The rubric asks for under 400 ms in normal conversation; the scorecard asks for 750 ms or less at p90. Pick one before you start.
+- The Vietnamese translation covers 15 of the 24 chapters.
+- The lessons need a player and widgets that are not in this repository.
 
 ### When not to use
 

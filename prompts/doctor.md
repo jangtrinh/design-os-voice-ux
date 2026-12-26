@@ -1,25 +1,23 @@
 ---
-description: Diagnose DESIGN:OS Voice UX installation, plugin manifests, skill files, and local verification gates
+description: Check that DESIGN:OS Voice UX is installed completely, including the handbook its skill opens
 allowed-tools: Bash, Read, Glob
 ---
 
-# `design-os-voice-ux` `/doctor` Diagnostics
+# Check the `design-os-voice-ux` installation
 
-Run a read-only diagnostic check of the `design-os-voice-ux` installation and repository health. Do **not** modify, create, or delete any files during this check.
+Read only. Do **not** modify, create or delete any file.
 
 ## Steps
 
-1. **Run the deterministic self-check script** when inside a `design-os-voice-ux` checkout:
+1. **Find the installed copies.** Check each place and skip the ones that do not exist:
+   - Claude Code plugin: `${CLAUDE_PLUGIN_ROOT}`. If that is not a folder path, run `claude plugin list --json` and use the `installPath` of `design-os-voice-ux`
+   - Codex: `~/.codex/skills/design-os-voice-ux/`
+   - Gemini CLI and Antigravity: `~/.gemini/skills/design-os-voice-ux/`
+   - Other agents: `~/.agents/skills/design-os-voice-ux/`
+   - A clone of the repository
+2. **Plugin or clone:** run the self-check from its root folder and quote every `FAIL` line.
    ```bash
    python3 scripts/self_check.py
    ```
-2. **Check installed skill locations** across active agent harnesses:
-   - Claude Code: `~/.claude/skills/design-os-voice-ux/SKILL.md` or `.claude-plugin/marketplace.json`
-   - OpenAI Codex: `~/.codex/skills/design-os-voice-ux/SKILL.md` or `.codex-plugin/plugin.json`
-   - Gemini CLI / Antigravity: `~/.gemini/skills/design-os-voice-ux/SKILL.md`
-   - Cross-agent `.agents`: `~/.agents/skills/design-os-voice-ux/SKILL.md`
-3. **Report a concise health table** covering:
-   - Manifest integrity (`.claude-plugin`, `.codex-plugin`, `.agents/plugins`, `.factory-plugin`)
-   - Canonical skill (`skills/design-os-voice-ux/SKILL.md`)
-   - Trust & privacy governance (`PRIVACY.md`, `SECURITY.md`, `LICENSE`)
-   - Domain command readiness (`python3 scripts/self_check.py`)
+3. **Copied skill:** confirm that `SKILL.md` and `references/01-MANIFEST.md` both exist. Without `references/`, the skill has no handbook to open; tell the user to repeat the install steps in the README.
+4. **Report a short table:** place, complete or not, and what is missing. If nothing is installed, say so.

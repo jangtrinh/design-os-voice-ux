@@ -1,6 +1,6 @@
 {
   "name": "design-os-voice-ux",
-  "description": "Production engineering handbook, full-duplex barge-in state machines, sub-500ms latency budgets, and 6-dimension audit rubric for real-time voice AI agents.",
+  "description": "Handbook for designing and auditing real-time voice AI agents: turn-taking and barge-in, a stage-by-stage latency budget, error repair, and a 100-point audit rubric with 6 hard-fail gates.",
   "version": "1.0.0",
   "author": {
     "name": "Jang Trinh",

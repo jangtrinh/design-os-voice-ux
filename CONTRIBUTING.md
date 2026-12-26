@@ -4,12 +4,17 @@ Thank you for contributing to **DESIGN:OS Voice UX** (`DESIGN:OS`).
 
 ## Verification Gate Before Submitting a PR
 
-Every pull request must pass the local self-check and repository test suite before merge:
+Every pull request must pass both commands before merge. They need Python 3.9 or later and nothing else.
 
 ```bash
 python3 scripts/self_check.py
-python3 scripts/self_check.py
 ```
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+A new chapter also needs a line in `skills/design-os-voice-ux/SKILL.md`, or no agent will open it. The self-check fails without it.
 
 ## Guidelines
 
