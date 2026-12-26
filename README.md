@@ -13,7 +13,6 @@ It comes with an agent skill, so your coding agent opens the right chapter when 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm_Shield_1.0.0-202020?style=flat-square&labelColor=202020&color=444444" alt="PolyForm Shield 1.0.0 License"></a>
   <img src="https://img.shields.io/badge/Claude_Code_%C2%B7_Codex_%C2%B7_Gemini_%C2%B7_Antigravity-skill-202020?style=flat-square&labelColor=202020&color=444444" alt="Compatible agents">
-  <a href="commands/doctor.md"><img src="https://img.shields.io/badge/diagnostics-%2Fdoctor-202020?style=flat-square&labelColor=202020&color=444444" alt="Doctor command"></a>
   <a href="https://jangtrinh.github.io/design-os-voice-ux/"><img src="https://img.shields.io/badge/live_docs-GitHub_Pages-202020?style=flat-square&labelColor=202020&color=444444" alt="Live GitHub Pages"></a>
   <a href="https://buymeacoffee.com/jangtrinh"><img src="https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?style=flat-square&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee"></a>
 </p>
@@ -34,7 +33,6 @@ Many voice demos work in a quiet room, where the user speaks in full sentences a
 | **Latency** | Seconds of silence before each reply | A budget for each stage, 350 ms in total |
 | **Tool calls** | Dead air while an API runs | Three levels of fillers: short acknowledgement, spoken progress, quiet pulse |
 | **Voice with a screen** | Long lists and tables read aloud | Rules for what moves to the screen |
-| **Privacy** | Hidden tracking in tools | No telemetry. The only program is an offline Python check ([`PRIVACY.md`](PRIVACY.md)) |
 
 ---
 
@@ -73,7 +71,7 @@ Start with the [audit rubric](03-AUDIT-RUBRIC.md) or the [list of all 26 documen
 | :--- | :--- | :--- |
 | **[Audit rubric](03-AUDIT-RUBRIC.md)** | 100 points over 4 pillars, plus 6 hard-fail gates. You or your agent score it from evidence | A program that scores for you |
 | **[Interruption state model](02-interaction-patterns/turn-taking-and-barge-in.md)** | A state diagram and a table of what to do in each state | Code you can run |
-| **[Latency budget](03-conversational-design-system/latency-budgets.md)** | Five budget lines that add up to 350 ms, with ways to reach each | A measurement of your agent |
+| **[Latency budget](03-conversational-design-system/latency-budgets.md)** | 4 stages that add up to 350 ms, with a way to reach each | A measurement of your agent |
 | **[Quality scorecard](benchmarks/voice-quality-scorecard.md)** | Targets in 6 layers, for teams that already measure word error rate, latency and task completion | The same scale as the audit rubric |
 | **[Test cases](test-vectors/audio-and-conversation-suites.yaml)** | 9 cases in YAML, 4 for sound conditions and 5 for conversation | Audio files or a test runner |
 | **[Curriculum](curriculum/README.md)** | 14 lessons written as YAML, with schemas | A lesson player |

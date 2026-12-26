@@ -204,6 +204,11 @@ class SelfCheckTest(unittest.TestCase):
             "9 cases in YAML": len(re.findall(r"^  - id: (?:ACOU|CONV)", vectors, re.M)),
             "25-item launch checklist": len(re.findall(r"^- \[ \]", checklist, re.M)),
         }
+        budget = (ROOT / "03-conversational-design-system/latency-budgets.md").read_text(encoding="utf-8")
+        table = budget.split("## 4. Latency Budget Breakdown")[1].split("## 5.")[0]
+        stages = [int(ms) for ms in re.findall(r"\| (\d+)ms \|", table)]
+        facts["4 stages"] = len(stages)
+        facts["350 ms, with a way to reach each"] = sum(stages)
         for claim, count in facts.items():
             with self.subTest(claim):
                 self.assertIn(claim, readme)
