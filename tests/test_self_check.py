@@ -153,6 +153,10 @@ class SelfCheckTest(unittest.TestCase):
         path.write_text(text.replace("- id: t4\n", "- id: t3\n"), encoding="utf-8")
         self.assert_red("m03-l02.yaml")
 
+    def test_widget_known_to_only_one_of_registry_and_schema(self):
+        self.edit("curriculum/widgets/widget-registry.yaml", "- id: latency-waterfall", "- id: latency-chart")
+        self.assert_red("lesson.schema.json", "latency-chart")
+
     def test_broken_schema(self):
         (self.repo / "curriculum/schemas/lesson.schema.json").write_text("{", encoding="utf-8")
         self.assert_red("lesson.schema.json")

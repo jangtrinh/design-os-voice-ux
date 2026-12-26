@@ -206,11 +206,18 @@ class Checker:
     def check_curriculum(self) -> None:
         for path in sorted((self.root / "curriculum/schemas").glob("*.json")):
             self.read_object(path.relative_to(self.root).as_posix())
+        schema = json.dumps(self.read_object("curriculum/schemas/lesson.schema.json"))
         index = self.read("curriculum/curriculum.yaml")
         registry = self.read("curriculum/widgets/widget-registry.yaml")
         files = r"^\s*(?:source|lesson_schema|widget_registry|telemetry_schema):\s*[\"']?([^\s\"'#]+)"
         listed = {f"curriculum/{name}" for name in re.findall(files, index, re.M)}
         widgets = set(re.findall(r"^\s*- id:\s*(\S+)", registry, re.M))
+        allowed = re.search(r'"widget": \{[^{}]*"enum": \[([^\]]*)\]', schema)
+        if widgets != set(re.findall(r'"([^"]+)"', allowed.group(1) if allowed else "")):
+            self.fail(
+                "curriculum/schemas/lesson.schema.json must allow exactly the widgets in the registry: "
+                + ", ".join(sorted(widgets))
+            )
         lessons = {p.relative_to(self.root).as_posix() for p in (self.root / "curriculum/lessons").rglob("*.yaml")}
         if not lessons:
             self.fail("no lessons in curriculum/lessons/")
