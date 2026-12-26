@@ -59,7 +59,7 @@ slides:
           - { step: "API Payload Returned", time_ms: 1800 }
           - { step: "Stream Result Speech", time_ms: 1950 }
     interaction:
-      type: inspect-state
+      type: toggle-bypass
       required: true
     completion:
       event: all_states_inspected
@@ -122,6 +122,15 @@ slides:
         filler_quiz: true
     assessment:
       type: single_choice
+      options:
+        - id: "silence_until_result"
+          text: "Stay silent until the result arrives, then answer."
+        - id: "filler_after_2_seconds"
+          text: "Wait two seconds, then say a filler if there is still no result."
+        - id: "contextual_acoustic_filler_under_300ms"
+          text: "Within 300 ms, say a short filler about the task."
+        - id: "hold_music_until_result"
+          text: "Play hold music until the result arrives."
       answer: "contextual_acoustic_filler_under_300ms"
       scoring:
         max_points: 1
@@ -151,6 +160,15 @@ slides:
         filler_options: true
     assessment:
       type: single_choice
+      options:
+        - id: "generic_one_moment"
+          text: "'One moment, please.'"
+        - id: "checking_nonstop_flights_to_chicago"
+          text: "'Checking nonstop flights to Chicago for you right now...'"
+        - id: "technical_status"
+          text: "'Querying the flight inventory system. Please wait for the response.'"
+        - id: "soft_repeating_tone"
+          text: "A soft tone that repeats until the result arrives"
       answer: "checking_nonstop_flights_to_chicago"
       scoring:
         max_points: 1
@@ -180,6 +198,15 @@ slides:
         timeout_error: true
     assessment:
       type: single_choice
+      options:
+        - id: "timeout_too_short"
+          text: "The 8-second timeout was too short, so the database had no time to answer."
+        - id: "database_needs_capacity"
+          text: "The database was too slow under load and needs more capacity."
+        - id: "no_second_try"
+          text: "The agent did not send the query to the database a second time."
+        - id: "unhandled_tool_timeout_and_missing_fallback"
+          text: "Nothing handled the timeout, and the agent had no fallback to say."
       answer: "unhandled_tool_timeout_and_missing_fallback"
       scoring:
         max_points: 1
@@ -189,6 +216,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "What should happen if a tool fails to respond within 3 seconds?"
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "The tool call needs a time limit, and the agent needs something to say when it is reached."
+          penalty: 0.25
       explanation: "Every external tool call must have a strict 3-second circuit-breaker with a graceful conversational fallback."
 
   # T4 — Production Decision
@@ -204,6 +236,15 @@ slides:
         emergency_dispatch_context: true
     assessment:
       type: single_choice
+      options:
+        - id: "no_filler_confirm_address_directly_asap"
+          text: "No. Start confirming the address with the caller at once."
+        - id: "casual_filler"
+          text: "Yes. Say 'Looking that up for you!' while the lookup runs."
+        - id: "stay_silent_until_result"
+          text: "No. Stay silent until the lookup has finished."
+        - id: "play_hold_music"
+          text: "Yes. Play hold music until the address is found."
       answer: "no_filler_confirm_address_directly_asap"
       scoring:
         max_points: 1
@@ -234,6 +275,7 @@ player_state_machine:
     - { from: active, event: SUBMIT, to: evaluating }
     - { from: evaluating, event: PASS, to: feedback_correct }
     - { from: evaluating, event: FAIL, to: feedback_incorrect }
+    - { from: feedback_incorrect, event: RETRY, to: active }
     - { from: feedback_correct, event: CONTINUE, to: completed }
 
 telemetry:

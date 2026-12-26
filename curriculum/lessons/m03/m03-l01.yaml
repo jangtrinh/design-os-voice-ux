@@ -57,11 +57,11 @@ slides:
         hangtime_ms: 450
         speech_segments: [[400, 1800], [2100, 3600]]
     interaction:
-      type: inspect-region
+      type: scrub
       required: true
     completion:
-      event: all_states_inspected
-      minimum_interactions: 2
+      event: timeline_scrubbed
+      minimum_interactions: 1
 
   # L3 — Practice
   - id: l3
@@ -123,6 +123,15 @@ slides:
         quiz_options: ["50ms", "200ms", "800ms", "1500ms"]
     assessment:
       type: single_choice
+      options:
+        - id: "50ms"
+          text: "50 ms"
+        - id: "200ms"
+          text: "200 ms"
+        - id: "800ms"
+          text: "800 ms"
+        - id: "1500ms"
+          text: "1,500 ms"
       answer: "200ms"
       scoring:
         max_points: 1
@@ -186,6 +195,15 @@ slides:
         premature_trigger: true
     assessment:
       type: single_choice
+      options:
+        - id: "first_words_unclear"
+          text: "Speech recognition was unsure about the first words, so the agent asked again."
+        - id: "prompt_asks_for_apology"
+          text: "The system prompt tells the agent to apologize when a sentence is incomplete."
+        - id: "hangtime_too_long"
+          text: "The 250 ms hangtime was too long for such a short sentence."
+        - id: "hangtime_shorter_than_pause"
+          text: "The 250 ms hangtime ended the turn during the user's 400 ms pause."
       answer: "hangtime_shorter_than_pause"
       scoring:
         max_points: 1
@@ -195,6 +213,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "The user paused for 400ms, but what was the VAD hangtime setting?"
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "The hangtime ran out after 250 ms, but the pause lasted 400 ms."
+          penalty: 0.25
       explanation: "A 250ms hangtime is too aggressive; human cognitive pauses routinely reach 400ms-600ms."
 
   # T4 — Production Decision
@@ -210,6 +233,15 @@ slides:
         neural_vad_comparison: true
     assessment:
       type: single_choice
+      options:
+        - id: "hybrid_semantic_vad_plus_dynamic_hangtime"
+          text: "A neural VAD plus a check of the grammar, with a hangtime that adapts."
+        - id: "short_fixed_hangtime"
+          text: "A fixed 250 ms hangtime for every caller, so that each reply starts sooner."
+        - id: "long_fixed_hangtime"
+          text: "A fixed hangtime above 800 ms for every caller, so that nobody is ever cut off."
+        - id: "higher_energy_threshold"
+          text: "A higher loudness threshold, so that only strong voices count as speech."
       answer: "hybrid_semantic_vad_plus_dynamic_hangtime"
       scoring:
         max_points: 1
@@ -240,6 +272,7 @@ player_state_machine:
     - { from: active, event: SUBMIT, to: evaluating }
     - { from: evaluating, event: PASS, to: feedback_correct }
     - { from: evaluating, event: FAIL, to: feedback_incorrect }
+    - { from: feedback_incorrect, event: RETRY, to: active }
     - { from: feedback_correct, event: CONTINUE, to: completed }
 
 telemetry:

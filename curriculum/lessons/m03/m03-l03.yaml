@@ -56,7 +56,7 @@ slides:
           - { tier: 2, name: "Structured Guidance", prompt: "Say the city name or 3-letter code, like 'Seattle' or 'S-E-A'." }
           - { tier: 3, name: "Graceful Escape", prompt: "I'm having trouble with audio. Let me transfer you to an agent." }
     interaction:
-      type: inspect-state
+      type: toggle-bypass
       required: true
     completion:
       event: all_states_inspected
@@ -119,6 +119,15 @@ slides:
         candidate_prompts: true
     assessment:
       type: single_choice
+      options:
+        - id: "you_are_too_quiet"
+          text: "'You are speaking too softly; I can't hear you.'"
+        - id: "invalid_command_syntax"
+          text: "'Invalid command syntax.'"
+        - id: "sorry_i_missed_that"
+          text: "'Sorry, I had trouble hearing that. Could you say that again?'"
+        - id: "speak_more_clearly"
+          text: "'Please speak more clearly and say that again.'"
       answer: "sorry_i_missed_that"
       scoring:
         max_points: 1
@@ -149,6 +158,15 @@ slides:
         task: "Date of Birth"
     assessment:
       type: single_choice
+      options:
+        - id: "repeat_first_question"
+          text: "'What is your date of birth?'"
+        - id: "invalid_date_error"
+          text: "'Invalid date. Please try again.'"
+        - id: "transfer_at_once"
+          text: "'I'm having trouble with the audio. Let me transfer you to an agent.'"
+        - id: "say_month_day_year_example"
+          text: "'Please say the month, day, and 4-digit year, like July 14th, 1985.'"
       answer: "say_month_day_year_example"
       scoring:
         max_points: 1
@@ -179,6 +197,15 @@ slides:
         same_message_repeated: true
     assessment:
       type: single_choice
+      options:
+        - id: "transferred_after_first_error"
+          text: "It sent callers to a person after their first mistake."
+        - id: "infinite_retry_loop_without_fallback"
+          text: "It repeated the same error with no limit, and never offered a keypad or a person."
+        - id: "changed_prompt_every_time"
+          text: "It worded the question differently after each mistake."
+        - id: "confirmed_every_digit"
+          text: "It asked callers to confirm every digit, so each attempt took too long."
       answer: "infinite_retry_loop_without_fallback"
       scoring:
         max_points: 1
@@ -188,6 +215,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "Check if the bot ever offered an alternative entry method or human transfer."
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "After three failed attempts, callers need another way in, such as a keypad or a person."
+          penalty: 0.25
       explanation: "Repeating 'Incorrect PIN, try again' indefinitely without capping at 3 attempts and offering keypad entry causes rage quits."
 
   # T4 — Production Decision
@@ -204,6 +236,15 @@ slides:
         telephony_transfer_active: true
     assessment:
       type: single_choice
+      options:
+        - id: "immediate_warm_transfer_to_clinical_staff"
+          text: "Start an urgent warm transfer to clinical staff."
+        - id: "ask_again_more_slowly"
+          text: "Ask the patient once more to speak slowly and clearly."
+        - id: "act_on_best_guess"
+          text: "Act on the most likely transcript and continue the call."
+        - id: "end_call_and_text_link"
+          text: "End the call and text the patient a link to an online form."
       answer: "immediate_warm_transfer_to_clinical_staff"
       scoring:
         max_points: 1
@@ -234,6 +275,7 @@ player_state_machine:
     - { from: active, event: SUBMIT, to: evaluating }
     - { from: evaluating, event: PASS, to: feedback_correct }
     - { from: evaluating, event: FAIL, to: feedback_incorrect }
+    - { from: feedback_incorrect, event: RETRY, to: active }
     - { from: feedback_correct, event: CONTINUE, to: completed }
 
 telemetry:

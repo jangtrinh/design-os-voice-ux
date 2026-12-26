@@ -56,11 +56,11 @@ slides:
         breath_gauge_percentage: 88
         status: "pass"
     interaction:
-      type: inspect-region
+      type: simulate-utterance
       required: true
     completion:
-      event: all_states_inspected
-      minimum_interactions: 2
+      event: simulation_completed
+      minimum_interactions: 1
 
   # L3 — Practice
   - id: l3
@@ -121,6 +121,15 @@ slides:
         options_visual: [2, 4, 7, 10]
     assessment:
       type: single_choice
+      options:
+        - id: "2_chunks"
+          text: "2 chunks"
+        - id: "4_chunks"
+          text: "4 chunks"
+        - id: "7_chunks"
+          text: "7 chunks"
+        - id: "10_chunks"
+          text: "10 chunks"
       answer: "4_chunks"
       scoring:
         max_points: 1
@@ -142,7 +151,7 @@ slides:
     phase: test
     stage: apply
     objective_ids: [obj-one-breath-test]
-    prompt: "An assistant response currently contains 38 words. Adjust the prompt to pass the One Breath Test (<25 words)."
+    prompt: "An assistant response currently contains 38 words. Choose the version that passes the One Breath Test (<25 words) and still says who and when."
     visual:
       widget: working-memory-meter
       version: 1
@@ -151,7 +160,16 @@ slides:
         threshold_line: 25
     assessment:
       type: single_choice
-      answer: "trim_to_19_words"
+      options:
+        - id: "trim_to_30_words"
+          text: "'Thank you for calling. Your appointment with Doctor Smith is confirmed for tomorrow at 2 PM. A calendar invite was sent to your email. Is there anything else you need?'"
+        - id: "trim_to_4_words"
+          text: "'Your appointment is confirmed.'"
+        - id: "trim_to_27_words"
+          text: "'Great news! Doctor Smith is confirmed for tomorrow at 2 PM. A calendar invite was sent to your email, so please check your inbox and spam folder.'"
+        - id: "trim_to_17_words"
+          text: "'Doctor Smith is confirmed for tomorrow at 2 PM. A calendar invite was sent to your email.'"
+      answer: "trim_to_17_words"
       scoring:
         max_points: 1
       hints:
@@ -182,6 +200,15 @@ slides:
         status: "overloaded"
     assessment:
       type: single_choice
+      options:
+        - id: "exceeded_chunk_capacity"
+          text: "One breath carried four balances and a due date: too many chunks."
+        - id: "asr_misheard_caller"
+          text: "Speech recognition misheard the caller, so the agent read the wrong accounts."
+        - id: "poor_phone_line"
+          text: "The phone line is poor, so callers miss parts of the sentence."
+        - id: "voice_too_fast"
+          text: "The voice reads too fast, so a slower voice would fix it."
       answer: "exceeded_chunk_capacity"
       scoring:
         max_points: 1
@@ -191,6 +218,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "Count how many distinct financial balances and dates were delivered in one single breath."
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "Four balances and a due date make five chunks. Listeners can hold about four."
+          penalty: 0.25
       explanation: "Presenting 4 distinct balances plus a payment due date creates 5+ cognitive chunks, inducing cognitive overload and forced repeats."
 
   # T4 — Production Decision
@@ -198,15 +230,23 @@ slides:
     phase: test
     stage: production_decision
     objective_ids: [obj-cowan-chunking, obj-one-breath-test]
-    prompt: "A banking voice assistant must read back a 16-digit debit card number for verification. What is the production design decision?"
+    prompt: "A delivery voice assistant must read back a 16-digit tracking number for verification. What is the production design decision?"
     visual:
       widget: floor-timeline
       version: 1
       props:
-        card_digits_count: 16
-        security_and_memory_tradeoff: true
+        digits_count: 16
     assessment:
       type: single_choice
+      options:
+        - id: "read_all_digits_in_one_breath"
+          text: "Read all 16 digits in one steady stream, then ask if they are right."
+        - id: "read_as_one_large_number"
+          text: "Read the 16 digits as one large number, so that the sentence is shorter."
+        - id: "chunk_by_fours_with_micro_confirmations"
+          text: "Read four groups of four digits, with a short pause and a check after each."
+        - id: "read_eight_pairs"
+          text: "Read eight groups of two digits, then ask the caller to repeat all sixteen digits."
       answer: "chunk_by_fours_with_micro_confirmations"
       scoring:
         max_points: 1
@@ -219,7 +259,7 @@ slides:
         - id: h2
           tier: 2
           trigger: { after_attempts: 2 }
-          text: "Deliver in 4-digit groups (e.g. 4111, 2222...) with subtle pitch cadence or 2-stage verification."
+          text: "Deliver in 4-digit groups with subtle pitch cadence or 2-stage verification."
           penalty: 0.25
       explanation: "Chunking in 4 groups of 4 with prosodic cadence conforms to the Cowan 4-chunk limit, maximizing verification accuracy."
 
@@ -237,6 +277,7 @@ player_state_machine:
     - { from: active, event: SUBMIT, to: evaluating }
     - { from: evaluating, event: PASS, to: feedback_correct }
     - { from: evaluating, event: FAIL, to: feedback_incorrect }
+    - { from: feedback_incorrect, event: RETRY, to: active }
     - { from: feedback_correct, event: CONTINUE, to: completed }
 
 telemetry:

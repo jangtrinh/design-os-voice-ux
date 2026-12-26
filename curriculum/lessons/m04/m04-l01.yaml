@@ -102,7 +102,7 @@ slides:
         channels: [audio_chime, haptic_pulse, visual_halo]
         latency_alignment_ms: 0
     interaction:
-      type: inspect-region
+      type: compare-triad
       required: true
     completion:
       event: edge_case_explored
@@ -121,7 +121,16 @@ slides:
         audio_options: ["ascending_major", "descending_minor", "monotone_drone", "white_noise_burst"]
     assessment:
       type: single_choice
-      answer: "ascending_major_pitch"
+      options:
+        - id: "ascending_major"
+          text: "An ascending major interval"
+        - id: "descending_minor"
+          text: "A descending minor interval"
+        - id: "monotone_drone"
+          text: "A flat, monotone drone"
+        - id: "white_noise_burst"
+          text: "A burst of white noise"
+      answer: "ascending_major"
       scoring:
         max_points: 1
       hints:
@@ -150,6 +159,15 @@ slides:
         audio_session_config: true
     assessment:
       type: single_choice
+      options:
+        - id: "playback_with_duck_others"
+          text: "Category `playback` with the option `duckOthers`"
+        - id: "play_and_record_with_mix_with_others"
+          text: "Category `playAndRecord` with the option `mixWithOthers`"
+        - id: "play_and_record_with_duck_others"
+          text: "Category `playAndRecord` with the option `duckOthers`"
+        - id: "record_without_options"
+          text: "Category `record` with no options"
       answer: "play_and_record_with_duck_others"
       scoring:
         max_points: 1
@@ -179,6 +197,15 @@ slides:
         abrupt_cut_graph: true
     assessment:
       type: single_choice
+      options:
+        - id: "fade_of_150_ms"
+          text: "The music faded over 150 ms, which is too fast for a car stereo."
+        - id: "earcon_too_long"
+          text: "The listening earcon lasted longer than 300 ms."
+        - id: "echo_cancellation_off"
+          text: "Echo cancellation was off, so the agent heard its own voice."
+        - id: "exclusive_interruption_without_ramp"
+          text: "The app took exclusive audio focus, with no fade down or up."
       answer: "exclusive_interruption_without_ramp"
       scoring:
         max_points: 1
@@ -188,6 +215,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "The app took exclusive audio focus without applying crossfade ramp times."
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "The music was stopped outright. It should have been lowered and faded."
+          penalty: 0.25
       explanation: "Taking exclusive audio focus without a ducking crossfade forces the media player into hard pause/resume cycles."
 
   # T4 — Production Decision
@@ -204,6 +236,15 @@ slides:
         tactile_priority: true
     assessment:
       type: single_choice
+      options:
+        - id: "low_pitched_hum"
+          text: "A low-pitched hum, because low sounds travel further outdoors."
+        - id: "haptic_primary_with_high_frequency_harmonic_earcon"
+          text: "A strong haptic tap together with a crisp, high-pitched harmonic chime."
+        - id: "spoken_sentence_per_cue"
+          text: "A full spoken sentence for every cue, at the same volume as normal dialogue."
+        - id: "indoor_earcon_unchanged"
+          text: "The same soft earcon as indoors, so that users recognize it."
       answer: "haptic_primary_with_high_frequency_harmonic_earcon"
       scoring:
         max_points: 1
@@ -234,6 +275,7 @@ player_state_machine:
     - { from: active, event: SUBMIT, to: evaluating }
     - { from: evaluating, event: PASS, to: feedback_correct }
     - { from: evaluating, event: FAIL, to: feedback_incorrect }
+    - { from: feedback_incorrect, event: RETRY, to: active }
     - { from: feedback_correct, event: CONTINUE, to: completed }
 
 telemetry:

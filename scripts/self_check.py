@@ -64,6 +64,7 @@ DOCUMENT_FOLDERS = (
 )
 MIRRORS = (("commands/doctor.md", "prompts/doctor.md"), ("llms.txt", "docs/llms.txt"))
 SLIDES = ["l1", "l2", "l3", "l4", "t1", "t2", "t3", "t4"]
+HINT_TIERS = ["1", "2"]
 NOT_LINKS = (
     r"(?ms)^[ \t>]*(`{3,}|~{3,})[^`\n]*\n.*?^[ \t>]*\1[`~]*[ \t]*$",
     r"(?s)<!--.*?-->",
@@ -80,19 +81,31 @@ LINKS = (
 
 
 def scalar(raw: str) -> str:
-    """A one-line YAML value without its comment and quotes."""
+    """A one-line YAML value without its comment and quotes; "" for null."""
+    quoted = re.fullmatch(r"""\s*(["'])(.*?)\1\s*(\s#.*)?""", raw)
+    if quoted:
+        return quoted.group(2)
     value = re.sub(r"(^|\s)#.*", "", raw).strip()
-    return value[1:-1] if len(value) > 1 and value[0] == value[-1] and value[0] in "\"'" else value
+    return "" if value in ("null", "~") else value
 
 
-def slide_ids(text: str) -> list[str]:
-    block = re.search(r"(?ms)^slides:[^\n]*\n(.*?)(?=^[^\s#-]|\Z)", text)
-    entries = re.findall(r"(?m)^( *)- (.*)$", block.group(1)) if block else []
-    return [
-        scalar(value[3:]) if value.startswith("id:") else value
-        for indent, value in entries
-        if indent == entries[0][0]
-    ]
+def items(text: str) -> list[str]:
+    """The entries of a YAML list, each with its dash blanked so that fields() can read it."""
+    first = re.search(r"(?m)^( *)(\S)", text)
+    if not first or first.group(2) != "-":
+        return []
+    indent = first.group(1)
+    return [f"{indent} {entry}" for entry in re.split(rf"(?m)^{indent}-(?= )", text)[1:]]
+
+
+def fields(text: str) -> dict[str, str]:
+    """The outermost keys of a YAML block, each with its one-line value or the lines nested under it."""
+    first = re.search(r"(?m)^( *)\S", text)
+    if not first:
+        return {}
+    indent = first.group(1)
+    found = re.findall(rf"(?m)^{indent}([\w-]+):(.*)\n((?:(?:{indent}[ -].*|[ \t]*)\n)*)", text + "\n")
+    return {key: scalar(value) or (nested if nested.strip() else "") for key, value, nested in found}
 
 
 class Checker:
@@ -133,6 +146,10 @@ class Checker:
             self.fail(f"{rel} must hold a JSON object with content")
             return {}
         return data
+
+    def read_yaml(self, rel: str) -> dict[str, str]:
+        """The fields of a YAML file. Each list and mapping must have lines of its own, as in the lessons."""
+        return fields(re.sub(r"(?m)^[ \t]*#.*\n", "", self.read(rel)))
 
     def exists(self, target: Path) -> bool:
         """True for a path inside the repository, spelled with the letter case GitHub needs."""
@@ -246,13 +263,29 @@ class Checker:
         for path in sorted((self.root / "curriculum/schemas").glob("*.json")):
             self.read_object(path.relative_to(self.root).as_posix())
         schema = json.dumps(self.read_object("curriculum/schemas/lesson.schema.json"))
+        minutes = re.search(r'"estimated_minutes": \{[^{}]*"minimum": (\d+), "maximum": (\d+)', schema)
+        allowed = {
+            key: re.findall(r'"([^"]+)"', values)
+            for key, values in re.findall(r'"(verb|widget|type)": \{[^{}]*"enum": \[([^\]]*)\]', schema)
+        }
+        if not minutes or len(allowed) < 3:
+            self.fail("curriculum/schemas/lesson.schema.json must limit estimated_minutes, verb, widget and question type")
+            return
+        shortest, longest = map(int, minutes.groups())
         index = self.read("curriculum/curriculum.yaml")
-        registry = self.read("curriculum/widgets/widget-registry.yaml")
+        registry = self.read_yaml("curriculum/widgets/widget-registry.yaml")
         files = r"^\s*(?:source|lesson_schema|widget_registry|telemetry_schema):\s*[\"']?([^\s\"'#]+)"
         listed = {f"curriculum/{name}" for name in re.findall(files, index, re.M)}
-        widgets = set(re.findall(r"^\s*- id:\s*(\S+)", registry, re.M))
-        allowed = re.search(r'"widget": \{[^{}]*"enum": \[([^\]]*)\]', schema)
-        if widgets != set(re.findall(r'"([^"]+)"', allowed.group(1) if allowed else "")):
+        lengths = {
+            f"curriculum/{lesson.get('source', '')}": lesson.get("duration_minutes", "")
+            for module in items(self.read_yaml("curriculum/curriculum.yaml").get("modules", ""))
+            for lesson in map(fields, items(fields(module).get("lessons", "")))
+        }
+        widgets = {
+            widget.get("id", ""): re.findall(r"\w[\w-]*", widget.get("supported_interactions", ""))
+            for widget in map(fields, items(registry.get("widgets", "")))
+        }
+        if set(widgets) != set(allowed["widget"]):
             self.fail(
                 "curriculum/schemas/lesson.schema.json must allow exactly the widgets in the registry: "
                 + ", ".join(sorted(widgets))
@@ -263,14 +296,58 @@ class Checker:
         for rel in sorted(lessons - listed):
             self.fail(f"{rel} is not listed in curriculum/curriculum.yaml")
         for rel in sorted(listed):
-            text = self.read(rel)
-            if rel not in lessons or not text.strip():
+            if not self.read(rel).strip() or rel not in lessons:
                 continue
-            slides = slide_ids(text)
-            if slides != SLIDES:
-                self.fail(f"{rel}: slides are {slides}, expected {SLIDES}")
-            for widget in sorted({scalar(value) for value in re.findall(r"(?m)^\s*widget:(.*)$", text)} - widgets):
-                self.fail(f"{rel}: widget {widget!r} is not in curriculum/widgets/widget-registry.yaml")
+            lesson = self.read_yaml(rel)
+            about = fields(lesson.get("lesson", ""))
+            length = about.get("estimated_minutes", "")
+            if not (length.isdigit() and shortest <= int(length) <= longest):
+                self.fail(f"{rel}: estimated_minutes is {length!r}, expected {shortest} to {longest}")
+            if lengths.get(rel) != length:
+                self.fail(f"curriculum/curriculum.yaml: duration_minutes of {rel} is {lengths.get(rel)}, expected {length}")
+            for verb in [fields(goal).get("verb", "") for goal in items(about.get("objectives", ""))] or [""]:
+                if verb not in allowed["verb"]:
+                    self.fail(f"{rel}: objective verb {verb!r} is not one of {allowed['verb']}")
+            slides = [fields(slide) for slide in items(lesson.get("slides", ""))]
+            found = [slide.get("id", "") for slide in slides]
+            if found != SLIDES:
+                self.fail(f"{rel}: slides are {found}, expected {SLIDES}")
+            for slide in slides:
+                self.check_slide(f"{rel} {slide.get('id', '')}", slide, widgets, allowed["type"])
+            transitions = items(fields(lesson.get("player_state_machine", "")).get("transitions", ""))
+            steps = [dict(re.findall(r"(\w+): *[\"']?([\w-]+)", re.sub(r"\s#.*", "", step))) for step in transitions]
+            if not any((step.get("from"), step.get("to")) == ("feedback_incorrect", "active") for step in steps):
+                self.fail(f"{rel}: a wrong answer must lead back from feedback_incorrect to active")
+
+    def check_slide(self, where: str, slide: dict[str, str], widgets: dict[str, list[str]], types: list[str]) -> None:
+        phase = "learn" if slide.get("id", "").startswith("l") else "test"
+        if slide.get("phase") != phase:
+            self.fail(f"{where}: phase is {slide.get('phase')!r}, expected {phase!r}")
+        widget = fields(slide.get("visual", "")).get("widget", "")
+        if widget not in widgets:
+            self.fail(f"{where}: widget {widget!r} is not in curriculum/widgets/widget-registry.yaml")
+        elif phase == "learn":
+            interaction = fields(slide.get("interaction", "")).get("type", "")
+            if interaction not in widgets[widget]:
+                self.fail(f"{where}: {widget} does not support the interaction {interaction!r}")
+        if phase == "test":
+            self.check_question(where, fields(slide.get("assessment", "")), types)
+
+    def check_question(self, where: str, question: dict[str, str], types: list[str]) -> None:
+        hints = [fields(hint) for hint in items(question.get("hints", ""))]
+        tiers = [hint.get("tier", "") if hint.get("text") else "no text" for hint in hints]
+        if tiers != HINT_TIERS:
+            self.fail(f"{where}: hints with a text have tiers {tiers}, expected {HINT_TIERS}")
+        if question.get("type") not in types:
+            self.fail(f"{where}: question type {question.get('type')!r} is not one of {types}")
+        if question.get("type") != "single_choice":
+            return
+        options = [fields(option) for option in items(question.get("options", ""))]
+        choices = [option.get("id", "") for option in options if option.get("id") and option.get("text")]
+        if len(set(choices)) < max(3, len(options)):
+            self.fail(f"{where}: needs at least 3 options, each with its own id and a text, found {choices}")
+        if question.get("answer") not in choices:
+            self.fail(f"{where}: the answer {question.get('answer')!r} is not one of the options {choices}")
 
     def run(self) -> list[str]:
         for rel in REQUIRED_FILES:

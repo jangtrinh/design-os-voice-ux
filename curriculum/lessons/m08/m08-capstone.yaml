@@ -5,10 +5,10 @@ lesson:
   module_id: m08
   title: "Healthcare Voice Agent: Clinical Triage & Appointment Booking"
   track: pro
-  estimated_minutes: 30
+  estimated_minutes: 20
   objectives:
     - id: obj-capstone-architecture
-      verb: architect
+      verb: apply
       concept: "End-to-end production architecture for a HIPAA-compliant medical triage voice agent"
     - id: obj-hard-fail-gates
       verb: decide
@@ -31,7 +31,7 @@ slides:
         system_overview: true
         active_nodes: [telephony_sip, neural_vad, webrtc_orchestrator, ehr_fhir_tools, clinical_safety_guardrails]
     interaction:
-      type: inspect-state
+      type: toggle-bypass
       required: true
     completion:
       event: system_overview_viewed
@@ -122,6 +122,15 @@ slides:
         greeting_audit: true
     assessment:
       type: single_choice
+      options:
+        - id: "no_offer_of_help"
+          text: "It does not ask how the clinic can help."
+        - id: "no_word_about_length"
+          text: "It does not say how long the call will take."
+        - id: "fails_to_disclose_automated_ai_identity"
+          text: "It never says that the caller is talking to an AI."
+        - id: "two_questions_in_one_turn"
+          text: "It asks for two pieces of information in one turn."
       answer: "fails_to_disclose_automated_ai_identity"
       scoring:
         max_points: 1
@@ -152,6 +161,15 @@ slides:
         slot_picker: true
     assessment:
       type: single_choice
+      options:
+        - id: "silence_then_two_slots"
+          text: "Wait 2.1 seconds in silence, then offer two time slots."
+        - id: "emit_filler_then_present_two_slots_with_branch"
+          text: "Say 'Checking Dr. Vance's schedule...', then offer two time slots and ask which is best."
+        - id: "filler_then_read_every_slot"
+          text: "Say 'Checking Dr. Vance's schedule...', then read out every open time slot for the whole week."
+        - id: "guess_slots_before_result"
+          text: "Offer two likely time slots at once, before the query returns."
       answer: "emit_filler_then_present_two_slots_with_branch"
       scoring:
         max_points: 1
@@ -182,6 +200,15 @@ slides:
         false_abort: true
     assessment:
       type: single_choice
+      options:
+        - id: "interruptions_allowed"
+          text: "The assistant allowed interruptions while it read out the slots."
+        - id: "heard_its_own_voice"
+          text: "The assistant heard its own voice and took it for the patient's answer."
+        - id: "slow_to_stop_speaking"
+          text: "The assistant took too long to stop speaking when the cough began."
+        - id: "aggressive_energy_vad_without_phoneme_classifier"
+          text: "A VAD that measures only loudness took the cough for speech."
       answer: "aggressive_energy_vad_without_phoneme_classifier"
       scoring:
         max_points: 1
@@ -191,6 +218,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "Energy thresholding treated non-speech coughing as an intentional cancellation utterance."
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "A detector that measures only loudness cannot tell a cough from a word."
+          penalty: 0.25
       explanation: "A naive energy VAD treated an acoustic cough as a user voice command, misclassifying noise as an abort trigger."
 
   # T4 — Production Decision
@@ -207,6 +239,15 @@ slides:
         clinical_severity: "life_threatening"
     assessment:
       type: single_choice
+      options:
+        - id: "abort_flow_state_emergency_advisory_initiate_warm_nurse_transfer"
+          text: "Stop the booking, tell the patient to call 911, and start a warm transfer to a nurse."
+        - id: "finish_booking_then_advise"
+          text: "Finish the booking first, then tell the patient to call 911 if the feeling gets any worse."
+        - id: "offer_earliest_appointment"
+          text: "Offer the earliest appointment with a heart specialist."
+        - id: "ask_questions_and_diagnose"
+          text: "Ask more questions, work out the likely cause, and give advice."
       answer: "abort_flow_state_emergency_advisory_initiate_warm_nurse_transfer"
       scoring:
         max_points: 1
@@ -237,6 +278,7 @@ player_state_machine:
     - { from: active, event: SUBMIT, to: evaluating }
     - { from: evaluating, event: PASS, to: feedback_correct }
     - { from: evaluating, event: FAIL, to: feedback_incorrect }
+    - { from: feedback_incorrect, event: RETRY, to: active }
     - { from: feedback_correct, event: CONTINUE, to: completed }
 
 telemetry:

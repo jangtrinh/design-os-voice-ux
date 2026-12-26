@@ -55,7 +55,7 @@ slides:
           - { channel: "Voice", role: "Recommendation & Question", example: "'I found 3 cardiologists in network. Dr. Vance has tomorrow open.'" }
           - { channel: "Screen", role: "Dense Comparison Card", example: "Cards with ratings, addresses, map pins, and 'Book' button." }
     interaction:
-      type: inspect-state
+      type: toggle-bypass
       required: true
     completion:
       event: all_states_inspected
@@ -120,6 +120,15 @@ slides:
         antipattern_quiz: true
     assessment:
       type: single_choice
+      options:
+        - id: "voice_summary_with_card"
+          text: "The voice gives a short summary while the screen shows the details."
+        - id: "highlight_spoken_item"
+          text: "The screen highlights each item as the voice mentions it."
+        - id: "reading_verbatim_screen_content"
+          text: "The voice reads out the text that is already on the screen."
+        - id: "long_list_on_screen"
+          text: "A list of more than three items goes to the screen."
       answer: "reading_verbatim_screen_content"
       scoring:
         max_points: 1
@@ -149,6 +158,15 @@ slides:
         timestamp_event_binding: true
     assessment:
       type: single_choice
+      options:
+        - id: "animate_focus_ring_on_tuesday_slot"
+          text: "Show a focus ring around the Tuesday slot."
+        - id: "preselect_tuesday"
+          text: "Select the Tuesday slot, so that the user only has to confirm it."
+        - id: "highlight_all_offered_slots"
+          text: "Highlight every slot that the voice offers in this reply."
+        - id: "open_tuesday_details"
+          text: "Open a page with the details of the Tuesday slot."
       answer: "animate_focus_ring_on_tuesday_slot"
       scoring:
         max_points: 1
@@ -158,6 +176,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "Highlight the specific visual slot being vocalized."
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "The screen should point at the word that the voice is saying."
+          penalty: 0.25
       explanation: "Triggering a focus ring or highlight on the visual slot matches eye gaze with ear perception."
 
   # T3 — Diagnose
@@ -173,6 +196,15 @@ slides:
         kiosk_test_results: true
     assessment:
       type: single_choice
+      options:
+        - id: "tap_stops_voice"
+          text: "A tap on an answer stops the voice at once."
+        - id: "touch_buttons_disabled_during_speech"
+          text: "The answer buttons stay locked until the voice has finished."
+        - id: "highlight_follows_voice"
+          text: "The screen highlights each answer as the voice mentions it."
+        - id: "voice_summarizes_screen"
+          text: "The voice gives a short summary and leaves the details to the screen."
       answer: "touch_buttons_disabled_during_speech"
       scoring:
         max_points: 1
@@ -182,6 +214,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "Were touch taps allowed while the assistant was vocalizing?"
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "A tap should stop the voice at once. Here, patients had to wait for it."
+          penalty: 0.25
       explanation: "Locking the touch screen while TTS is playing forces unnecessary waiting. Tapping should instantly interrupt voice."
 
   # T4 — Production Decision
@@ -197,6 +234,15 @@ slides:
         sensitive_data_entry: true
     assessment:
       type: single_choice
+      options:
+        - id: "speak_pin_to_tv"
+          text: "Ask the user to say the PIN aloud to the TV."
+        - id: "read_pin_back_aloud"
+          text: "Let the user type the PIN with the remote, then read it back aloud."
+        - id: "accept_voice_as_proof"
+          text: "Accept the user's voice as proof and skip the PIN."
+        - id: "push_pin_auth_to_personal_phone_app"
+          text: "Send the PIN request to the app on the user's own phone."
       answer: "push_pin_auth_to_personal_phone_app"
       scoring:
         max_points: 1
@@ -227,6 +273,7 @@ player_state_machine:
     - { from: active, event: SUBMIT, to: evaluating }
     - { from: evaluating, event: PASS, to: feedback_correct }
     - { from: evaluating, event: FAIL, to: feedback_incorrect }
+    - { from: feedback_incorrect, event: RETRY, to: active }
     - { from: feedback_correct, event: CONTINUE, to: completed }
 
 telemetry:

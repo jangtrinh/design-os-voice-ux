@@ -179,11 +179,11 @@
     <!-- 4. QUICKSTART & INSTALLATION -->
     <section id="install" data-pace="chapter" aria-labelledby="install-h">
       <h2 id="install-h" class="ds-heading" data-level="2">Install once</h2>
-      <p>Clone the Voice UX knowledge base, audit rubric, and CI/CD acoustic test vectors directly into your workspace.</p>
+      <p>Clone the handbook, the audit rubric and the YAML test cases. To add the skill to your agent, follow the install block in the README.</p>
 <pre class="ds-code"><code>git clone https://github.com/jangtrinh/design-os-voice-ux.git
 cd design-os-voice-ux
 
-# Inspect the 26 core specifications and 100-point audit rubric
+# Read the list of 26 core documents and the 100-point audit rubric
 cat 01-MANIFEST.md 03-AUDIT-RUBRIC.md</code></pre>
     </section>
 
@@ -206,15 +206,15 @@ cat 01-MANIFEST.md 03-AUDIT-RUBRIC.md</code></pre>
       <div class="register">
         <div class="register-row" data-icon="none">
           <h3><code>budget</code></h3>
-          <p>Allocate sub-500ms end-to-end turn latency across VAD, acoustic front-end, inference, and streaming playback.</p>
+          <p>Split a 350 ms response budget across capture, network, model and playback.</p>
         </div>
         <div class="register-row" data-icon="none">
           <h3><code>choreograph</code></h3>
-          <p>Model full-duplex barge-in FSMs, <80ms interruption rollback, earcons, and tool-call filler states.</p>
+          <p>Decide what happens when someone interrupts while the agent listens, thinks, speaks or calls a tool. Aim to stop speech in under 100 ms, and plan earcons and fillers for slow calls.</p>
         </div>
         <div class="register-row" data-icon="none">
           <h3><code>simulate</code></h3>
-          <p>Execute Wizard of Oz (WoZ) protocols and automated acoustic stress suites (Auto-T1/T2/T3) under real noise profiles.</p>
+          <p>Run Wizard of Oz sessions with people. Then build the three automated tests the handbook describes: stop latency, echo at full volume, and memory after an interruption.</p>
         </div>
         <div class="register-row" data-icon="none">
           <h3><code>audit</code></h3>
@@ -315,7 +315,7 @@ cat 01-MANIFEST.md 03-AUDIT-RUBRIC.md</code></pre>
         </a>
         <a class="ds-icon-row" href="https://jangtrinh.github.io/design-os-voice-ux/">
           <svg class="ph" data-lead="true" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></svg>
-          <span class="ds-icon-row-label">Voice UX &amp; AI Agent Architecture — Full-duplex barge-in FSMs &amp; sub-500ms voice specs</span>
+          <span class="ds-icon-row-label">Voice UX &amp; AI Agent Architecture — Interruption state model &amp; 350 ms latency budget</span>
           <span class="ds-icon-row-meta">voice-ai</span>
           <svg class="ph" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></svg>
         </a>

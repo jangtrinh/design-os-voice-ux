@@ -208,7 +208,7 @@ class SelfCheckTest(unittest.TestCase):
 
     def test_lesson_with_a_ninth_slide(self):
         self.edit(LESSON, "  - id: t4\n", "  - id: bonus\n    phase: test\n  - id: t4\n")
-        self.assert_red("m03-l02.yaml", "bonus")
+        self.assert_red("m03-l02.yaml: slides are", "bonus")
 
     def test_lesson_values_are_compared_whole(self):
         text = (self.repo / LESSON).read_text(encoding="utf-8")
@@ -224,10 +224,113 @@ class SelfCheckTest(unittest.TestCase):
                 self.edit(LESSON, old, new)
                 self.assert_red("m03-l02.yaml")
 
+    def test_slide_asks_for_something_its_widget_cannot_do(self):
+        text = (self.repo / LESSON).read_text(encoding="utf-8")
+        for old, new in (
+            ("type: trigger-interruption", "type: drag-threshold"),
+            ("type: trigger-interruption", "type: trigger-interruption-twice"),
+            ("type: trigger-interruption", 'type: ""'),
+            ("    interaction:\n      type: trigger-interruption\n", "    interaction:\n"),
+        ):
+            with self.subTest(new):
+                (self.repo / LESSON).write_text(text, encoding="utf-8")
+                self.edit(LESSON, old, new)
+                self.assert_red("m03-l02.yaml l1: barge-in-simulator does not support")
+
+    def test_lesson_outside_the_limits_of_its_schema(self):
+        text = (self.repo / LESSON).read_text(encoding="utf-8")
+        for old, new, expected in (
+            ("estimated_minutes: 12", "estimated_minutes: 30", "estimated_minutes is '30', expected 3 to 20"),
+            ("estimated_minutes: 12", "estimated_minutes: soon", "estimated_minutes is 'soon'"),
+            ("estimated_minutes: 12", "estimated_minutes: 11", "duration_minutes of " + LESSON),
+            ("verb: explain", "verb: architect", "objective verb 'architect'"),
+            ("verb: explain", "verb: tun", "objective verb 'tun'"),
+            ("verb: explain", 'verb: ""', "objective verb ''"),
+            ("verb: explain", "verb: 'explain\", \"apply'", "objective verb"),
+            ("  objectives:\n", "  goals:\n", "objective verb ''"),
+        ):
+            with self.subTest(new):
+                (self.repo / LESSON).write_text(text, encoding="utf-8")
+                self.edit(LESSON, old, new)
+                self.assert_red("m03-l02.yaml", expected)
+
+    def test_question_without_both_hints(self):
+        text = (self.repo / LESSON).read_text(encoding="utf-8")
+        second = re.search(r"        - id: h2\n(?: {10}.*\n)+", text).group()
+        for old, new in (
+            (second, ""),
+            (second, second + second.replace("h2", "h3").replace("tier: 2", "tier: 3")),
+            ("          tier: 2\n", "          tier: 1\n"),
+            (re.search(r" {10}text: .*Target is .*\n", text).group(), '          text: ""\n'),
+            ("      hints:\n", "      tips:\n"),
+            (second, second + second.replace("h2", "h3").replace("text: ", "text: null # ")),
+        ):
+            with self.subTest(new):
+                (self.repo / LESSON).write_text(text, encoding="utf-8")
+                self.edit(LESSON, old, new)
+                self.assert_red("m03-l02.yaml t1: hints with a text have tiers")
+
+    def test_question_the_learner_cannot_answer(self):
+        text = (self.repo / LESSON).read_text(encoding="utf-8")
+        options = re.search(r"      options:\n((?: {8}- id: .*\n {10}text: .*\n)+)", text)
+        listed = options.group(1).splitlines(keepends=True)
+        right = next(line for line in listed if "sub_100ms" in line)
+        wrong = next(line for line in listed if "id:" in line and line != right)
+        for old, new, expected in (
+            (options.group(), "", "needs at least 3 options"),
+            (options.group(), "      options: []\n", "needs at least 3 options"),
+            (options.group(1), "".join(listed[-4:]), "needs at least 3 options"),
+            (wrong, right, "each with its own id"),
+            (listed[1], '          text: ""\n', "each with its own id and a text"),
+            (listed[1], "          text: null\n", "each with its own id and a text"),
+            (wrong, '        - id: ""\n', "each with its own id and a text"),
+            ("      options:\n", "      options: |\n", "needs at least 3 options"),
+            (options.group(1), "        list:\n" + re.sub("(?m)^", "  ", options.group(1)), "needs at least 3 options"),
+            (right, right.replace("sub_100ms", "sub_100ms_or_so"), "the answer 'sub_100ms' is not one of"),
+            ('      answer: "sub_100ms"\n', "", "the answer None is not one of"),
+        ):
+            with self.subTest(new):
+                (self.repo / LESSON).write_text(text, encoding="utf-8")
+                self.edit(LESSON, old, new)
+                self.assert_red("m03-l02.yaml t1: ", expected)
+
+    def test_question_of_an_unknown_type(self):
+        self.edit(LESSON, "type: single_choice", "type: single-choice")
+        self.assert_red("m03-l02.yaml t1: question type 'single-choice' is not one of")
+
+    def test_question_types_that_need_no_options(self):
+        lesson = (self.repo / LESSON).read_text(encoding="utf-8")
+        options = re.search(r"      options:\n(?: {8}.*\n)+", lesson).group()
+        self.edit(LESSON, "type: single_choice\n" + options, "type: reorder\n")
+        result = self.run_check()
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
+
+    def test_slide_in_the_wrong_phase(self):
+        for slide, right, wrong in (("l1", "learn", "test"), ("t1", "test", "learn")):
+            with self.subTest(slide):
+                self.edit(LESSON, f"- id: {slide}\n    phase: {right}", f"- id: {slide}\n    phase: {wrong}")
+                self.assert_red(f"m03-l02.yaml {slide}: phase is {wrong!r}, expected {right!r}")
+
+    def test_wrong_answer_that_cannot_be_retried(self):
+        text = (self.repo / LESSON).read_text(encoding="utf-8")
+        retry = "    - { from: feedback_incorrect, event: RETRY, to: active }\n"
+        for new in (
+            "",
+            "    #" + retry.lstrip(),
+            retry.replace("_incorrect", "_correct"),
+            retry.replace("active", "completed"),
+            retry.replace("active }", "completed }  # was to: active"),
+        ):
+            with self.subTest(new):
+                (self.repo / LESSON).write_text(text, encoding="utf-8")
+                self.edit(LESSON, retry, new)
+                self.assert_red("m03-l02.yaml: a wrong answer must lead back")
+
     def test_lesson_slides_may_start_at_the_margin(self):
         path = self.repo / LESSON
         head, rest = path.read_text(encoding="utf-8").split("slides:\n", 1)
-        slides, tail = re.match(r"((?:(?: .*| *#.*)?\n)*)(.*)", rest, re.S).groups()
+        slides, tail = re.match(r"((?:(?: [^\n]*)?\n)*)(.*)", rest, re.S).groups()
+        self.assertTrue(tail.startswith("player_state_machine:\n  initial:"))
         path.write_text(head + "slides:\n\n" + re.sub(r"(?m)^  ", "", slides) + tail, encoding="utf-8")
         self.assertIn("\n- id: t4\n", path.read_text(encoding="utf-8"))
         result = self.run_check()
@@ -236,6 +339,11 @@ class SelfCheckTest(unittest.TestCase):
     def test_lesson_yaml_may_quote_and_comment(self):
         self.edit(LESSON, "  - id: l1\n", '  - id: "l1"  # first\n')
         self.edit(LESSON, "widget: barge-in-simulator", "widget: 'barge-in-simulator'  # stops speech")
+        self.edit(LESSON, '"sub_100ms"', '"case #1"  # the "short" one')
+        self.edit(LESSON, "from: feedback_incorrect, event: RETRY, to: active", "from: 'feedback_incorrect', event: RETRY, to: \"active\"")
+        for rel in ("curriculum/curriculum.yaml", "curriculum/widgets/widget-registry.yaml"):
+            path = self.repo / rel
+            path.write_text(re.sub(r"(?m)^(?= *- id:)", "# next\n", path.read_text(encoding="utf-8")), encoding="utf-8")
         result = self.run_check()
         self.assertEqual((result.returncode, result.stderr), (0, ""))
 
@@ -248,8 +356,10 @@ class SelfCheckTest(unittest.TestCase):
         self.assert_red("lesson.schema.json", "latency-chart")
 
     def test_broken_schema(self):
-        (self.repo / "curriculum/schemas/lesson.schema.json").write_text("{", encoding="utf-8")
-        self.assert_red("lesson.schema.json")
+        for name in ("lesson.schema.json", "curriculum.schema.json"):
+            with self.subTest(name):
+                (self.repo / "curriculum/schemas" / name).write_text("{", encoding="utf-8")
+                self.assert_red(name)
 
     def test_mirrored_files_drift(self):
         for rel in ("prompts/doctor.md", "docs/llms.txt"):

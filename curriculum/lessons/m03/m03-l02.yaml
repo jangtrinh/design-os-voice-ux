@@ -125,6 +125,15 @@ slides:
         latency_budget_gauge: true
     assessment:
       type: single_choice
+      options:
+        - id: "sub_800ms"
+          text: "Under 800 ms"
+        - id: "sub_500ms"
+          text: "Under 500 ms"
+        - id: "sub_300ms"
+          text: "Under 300 ms"
+        - id: "sub_100ms"
+          text: "Under 100 ms"
       answer: "sub_100ms"
       scoring:
         max_points: 1
@@ -154,6 +163,15 @@ slides:
         audio_pop_fix_options: true
     assessment:
       type: single_choice
+      options:
+        - id: "stop_source_without_fade"
+          text: "Call `stop()` on the source node instead, with no fade."
+        - id: "apply_gain_linear_ramp_fade"
+          text: "Ramp the gain down to zero over about 20 ms, then stop."
+        - id: "close_audio_context"
+          text: "Call `audioContext.close()` instead of `suspend()`."
+        - id: "wait_for_sentence_end"
+          text: "Let the current sentence finish, then stop."
       answer: "apply_gain_linear_ramp_fade"
       scoring:
         max_points: 1
@@ -183,6 +201,15 @@ slides:
         context_divergence_bug: true
     assessment:
       type: single_choice
+      options:
+        - id: "phrase_not_forbidden"
+          text: "The system prompt did not forbid phrases such as 'As I just mentioned'."
+        - id: "asr_transcribed_agent_echo"
+          text: "Speech recognition wrote down the agent's own voice as the user's words."
+        - id: "server_context_not_truncated"
+          text: "The backend still remembered the full reply, including the part that was never played."
+        - id: "hangtime_too_short"
+          text: "The hangtime was too short, so the user's sentence was cut in two."
       answer: "server_context_not_truncated"
       scoring:
         max_points: 1
@@ -192,6 +219,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "Did the backend update its conversation history to reflect what was actually played out?"
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "The backend must drop the part of the reply that was never played."
+          penalty: 0.25
       explanation: "The client halted audio, but failed to emit `conversation.item.truncate` to the backend, leaving phantom text in LLM memory."
 
   # T4 — Production Decision
@@ -208,6 +240,15 @@ slides:
         challenge_mode: true
     assessment:
       type: single_choice
+      options:
+        - id: "duck_audio_tentatively_resume_if_no_speech"
+          text: "Lower the volume briefly, then restore it if no speech follows."
+        - id: "stop_and_ask_to_repeat"
+          text: "Stop speaking at once and ask: 'I'm sorry, what did you just say?'"
+        - id: "ignore_microphone_while_speaking"
+          text: "Ignore the microphone until the agent has finished speaking."
+        - id: "restart_reply_from_beginning"
+          text: "Stop, then say the whole reply again from the first word."
       answer: "duck_audio_tentatively_resume_if_no_speech"
       scoring:
         max_points: 1
@@ -238,6 +279,7 @@ player_state_machine:
     - { from: active, event: SUBMIT, to: evaluating }
     - { from: evaluating, event: PASS, to: feedback_correct }
     - { from: evaluating, event: FAIL, to: feedback_incorrect }
+    - { from: feedback_incorrect, event: RETRY, to: active }
     - { from: feedback_correct, event: CONTINUE, to: completed }
 
 telemetry:

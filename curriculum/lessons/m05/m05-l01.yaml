@@ -113,7 +113,7 @@ slides:
         cascaded_latency_ms: 750
         native_s2s_latency_ms: 380
     interaction:
-      type: inspect-state
+      type: toggle-bypass
       required: true
     completion:
       event: edge_case_explored
@@ -132,6 +132,15 @@ slides:
         threshold_quiz: true
     assessment:
       type: single_choice
+      options:
+        - id: "200ms"
+          text: "200 ms"
+        - id: "300ms"
+          text: "300 ms"
+        - id: "800ms"
+          text: "800 ms"
+        - id: "1500ms"
+          text: "1,500 ms"
       answer: "800ms"
       scoring:
         max_points: 1
@@ -153,15 +162,24 @@ slides:
     phase: test
     stage: apply
     objective_ids: [obj-waterfall-optimization]
-    prompt: "Your total latency is 1,120ms (VAD: 450ms, ASR: 120ms, LLM: 400ms, TTS: 150ms). Tune the VAD hangtime and switch to streaming TTFT to get under 650ms."
+    prompt: "Your total latency is 1,120ms (VAD: 450ms, ASR: 120ms, LLM: 400ms, TTS: 150ms). Tune the VAD hangtime and switch to streaming TTFT to get under 700ms."
     visual:
       widget: latency-waterfall
       version: 1
       props:
         interactive_slashing: true
-        target_max_ms: 650
+        target_max_ms: 700
     assessment:
       type: single_choice
+      options:
+        - id: "cut_vad_only"
+          text: "Cut VAD to 250 ms and leave the other stages as they are."
+        - id: "stream_tokens_only"
+          text: "Stream the first LLM tokens at 150 ms and leave the other stages as they are."
+        - id: "remove_asr_only"
+          text: "Remove speech recognition and leave the other stages as they are."
+        - id: "cut_vad_to_250ms_stream_tokens_at_150ms"
+          text: "Cut VAD to 250 ms and stream the first LLM tokens at 150 ms."
       answer: "cut_vad_to_250ms_stream_tokens_at_150ms"
       scoring:
         max_points: 1
@@ -169,9 +187,14 @@ slides:
         - id: h1
           tier: 1
           trigger: { after_attempts: 1 }
-          text: "Reduce VAD hangtime from 450ms to 250ms, and stream tokens directly to TTS."
+          text: "One change is not enough. Add up the four stages again after each change."
           penalty: 0.1
-      explanation: "Trimming VAD to 250ms and streaming first tokens to TTS reduces end-to-end turnaround to ~600ms."
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "Reduce VAD hangtime from 450ms to 250ms, and stream tokens directly to TTS."
+          penalty: 0.25
+      explanation: "Trimming VAD to 250ms and streaming first tokens to TTS reduces end-to-end turnaround to 670ms (250 + 120 + 150 + 150)."
 
   # T3 — Diagnose
   - id: t3
@@ -186,6 +209,15 @@ slides:
         jitter_buffer_underrun: true
     assessment:
       type: single_choice
+      options:
+        - id: "jitter_buffer_too_small_underrun"
+          text: "The jitter buffer is too small, so it runs empty when packets arrive late."
+        - id: "jitter_buffer_too_large"
+          text: "The jitter buffer is too large, so each packet waits too long before it plays."
+        - id: "vad_hangtime_too_short"
+          text: "The VAD hangtime is too short, so the caller is cut off."
+        - id: "comfort_noise_missing"
+          text: "Comfort noise is off, so pauses sound like a dropped call."
       answer: "jitter_buffer_too_small_underrun"
       scoring:
         max_points: 1
@@ -195,6 +227,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "If audio packets arrive with variable jitter, a 10ms buffer will constantly starve."
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "An empty buffer crackles. A buffer that is too large only adds delay."
+          penalty: 0.25
       explanation: "A jitter buffer that is too small (<30ms) suffers buffer underrun on variable mobile cellular connections."
 
   # T4 — Production Decision
@@ -211,6 +248,15 @@ slides:
         strict_guardrails: true
     assessment:
       type: single_choice
+      options:
+        - id: "native_s2s_for_low_latency"
+          text: "Native speech-to-speech, because low latency matters more than checking the answer."
+        - id: "cascaded_pipeline_for_deterministic_rag_guardrails"
+          text: "The cascaded pipeline, because its text can be checked before it is spoken."
+        - id: "native_s2s_checked_after_call"
+          text: "Native speech-to-speech, with every answer checked after the call."
+        - id: "cascaded_pipeline_for_natural_prosody"
+          text: "The cascaded pipeline, because it keeps laughter and tone better."
       answer: "cascaded_pipeline_for_deterministic_rag_guardrails"
       scoring:
         max_points: 1
@@ -241,6 +287,7 @@ player_state_machine:
     - { from: active, event: SUBMIT, to: evaluating }
     - { from: evaluating, event: PASS, to: feedback_correct }
     - { from: evaluating, event: FAIL, to: feedback_incorrect }
+    - { from: feedback_incorrect, event: RETRY, to: active }
     - { from: feedback_correct, event: CONTINUE, to: completed }
 
 telemetry:

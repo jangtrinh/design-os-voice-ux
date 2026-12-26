@@ -122,6 +122,15 @@ slides:
         maxim_test: true
     assessment:
       type: single_choice
+      options:
+        - id: "maxim_of_quality"
+          text: "Quality: it said something that is untrue or not supported."
+        - id: "maxim_of_relation"
+          text: "Relation: it changed the subject and never answered the question."
+        - id: "maxim_of_manner"
+          text: "Manner: it used jargon or grammar that is hard to follow."
+        - id: "maxim_of_quantity"
+          text: "Quantity: it gave more information than the user asked for."
       answer: "maxim_of_quantity"
       scoring:
         max_points: 1
@@ -151,6 +160,15 @@ slides:
         response_comparison: true
     assessment:
       type: single_choice
+      options:
+        - id: "polite_preamble_first"
+          text: "'Thank you for asking! I'd be happy to help you with your flight today. It departs at 3:15 PM.'"
+        - id: "flight_120_departs_at_315"
+          text: "'Flight 120 departs at 3:15 PM from Gate B4.'"
+        - id: "vague_afternoon_answer"
+          text: "'Your flight leaves this afternoon.'"
+        - id: "coded_airline_shorthand"
+          text: "'FLT 120 DEP 1515 GTE B4.'"
       answer: "flight_120_departs_at_315"
       scoring:
         max_points: 1
@@ -163,7 +181,7 @@ slides:
         - id: h2
           tier: 2
           trigger: { after_attempts: 2 }
-          text: "'Flight 120 departs at 3:15 PM from Gate B4.' (10 words)."
+          text: "'Flight 120 departs at 3:15 PM from Gate B4.' (9 words)."
           penalty: 0.25
       explanation: "Directly answering with Flight number, time, and gate delivers perfect informational density (Quantity & Manner)."
 
@@ -180,6 +198,15 @@ slides:
         prompt_snippet: "Always apologize politely, thank the user for contacting us, and state your role as a virtual AI assistant before answering."
     assessment:
       type: single_choice
+      options:
+        - id: "forces_unnecessary_preambles"
+          text: "It puts an apology, a thank-you and an introduction before every answer."
+        - id: "no_example_reply"
+          text: "It gives the model no example of a good reply."
+        - id: "no_list_of_banned_words"
+          text: "It does not list the words that the agent must avoid."
+        - id: "no_persona"
+          text: "It gives the agent no name and no personality."
       answer: "forces_unnecessary_preambles"
       scoring:
         max_points: 1
@@ -189,6 +216,11 @@ slides:
           trigger: { after_attempts: 1 }
           text: "Mandating apology + gratitude + identity statements burns 5+ seconds before answering."
           penalty: 0.1
+        - id: h2
+          tier: 2
+          trigger: { after_attempts: 2 }
+          text: "The snippet asks for three things before the answer, on every turn."
+          penalty: 0.25
       explanation: "Forcing polite preamble disclaimers wastes user attention and violates Grice's Maxim of Manner."
 
   # T4 — Production Decision
@@ -204,6 +236,15 @@ slides:
         llm_formatting_rules: true
     assessment:
       type: single_choice
+      options:
+        - id: "use_markdown_for_emphasis"
+          text: "'Use bold text and headings, so that the voice stresses the right words.'"
+        - id: "read_urls_in_full"
+          text: "'Read every URL in full, letter by letter, so that the caller can write it down.'"
+        - id: "ban_markdown_bullets_and_urls"
+          text: "'Output plain spoken prose only. Never use Markdown, bullets, asterisks or URLs.'"
+        - id: "one_bullet_per_item"
+          text: "'Put each list item on its own bullet, so that the voice pauses between items.'"
       answer: "ban_markdown_bullets_and_urls"
       scoring:
         max_points: 1
@@ -234,6 +275,7 @@ player_state_machine:
     - { from: active, event: SUBMIT, to: evaluating }
     - { from: evaluating, event: PASS, to: feedback_correct }
     - { from: evaluating, event: FAIL, to: feedback_incorrect }
+    - { from: feedback_incorrect, event: RETRY, to: active }
     - { from: feedback_correct, event: CONTINUE, to: completed }
 
 telemetry:

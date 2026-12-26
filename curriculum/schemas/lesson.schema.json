@@ -26,7 +26,22 @@
       "required": ["prompt", "assessment"],
       "properties": {
         "phase": { "const": "test" },
-        "assessment": { "required": ["type", "answer", "scoring", "hints", "explanation"] }
+        "assessment": {
+          "required": ["type", "answer", "scoring", "hints", "explanation"],
+          "if": { "properties": { "type": { "const": "single_choice" } } },
+          "then": { "required": ["options"] }
+        }
+      }
+    },
+    "hint": {
+      "type": "object",
+      "required": ["id", "tier", "trigger", "text", "penalty"],
+      "properties": {
+        "id": { "type": "string" },
+        "tier": { "type": "integer" },
+        "trigger": { "type": "object" },
+        "text": { "type": "string", "minLength": 1 },
+        "penalty": { "type": "number", "minimum": 0 }
       }
     },
     "slide": {
@@ -102,6 +117,19 @@
               "type": "string",
               "enum": ["single_choice", "multiple_choice", "region_select", "slider_tune", "node_repair", "reorder", "code_patch"]
             },
+            "options": {
+              "description": "What the learner picks from. For single_choice, answer is the id of one of them",
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "object",
+                "required": ["id", "text"],
+                "properties": {
+                  "id": { "type": "string", "minLength": 1 },
+                  "text": { "type": "string", "minLength": 1 }
+                }
+              }
+            },
             "answer": { "not": { "enum": [null, "", [], {}] } },
             "scoring": {
               "type": "object",
@@ -112,19 +140,14 @@
               }
             },
             "hints": {
+              "description": "A nudge after the first wrong answer, then a strong clue after the second",
               "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "object",
-                "required": ["id", "tier", "text"],
-                "properties": {
-                  "id": { "type": "string" },
-                  "tier": { "type": "integer", "minimum": 1, "maximum": 4 },
-                  "trigger": { "type": "object" },
-                  "text": { "type": "string", "minLength": 1 },
-                  "penalty": { "type": "number", "default": 0.0 }
-                }
-              }
+              "minItems": 2,
+              "maxItems": 2,
+              "items": [
+                { "allOf": [{ "$ref": "#/definitions/hint" }, { "properties": { "tier": { "const": 1 } } }] },
+                { "allOf": [{ "$ref": "#/definitions/hint" }, { "properties": { "tier": { "const": 2 } } }] }
+              ]
             },
             "explanation": { "type": "string", "minLength": 1 }
           }
@@ -196,7 +219,17 @@
     },
     "player_state_machine": {
       "type": "object",
-      "required": ["initial", "states", "transitions"]
+      "required": ["initial", "states", "transitions"],
+      "properties": {
+        "transitions": {
+          "type": "array",
+          "contains": {
+            "type": "object",
+            "required": ["from", "to"],
+            "properties": { "from": { "const": "feedback_incorrect" }, "to": { "const": "active" } }
+          }
+        }
+      }
     },
     "telemetry": {
       "type": "object",
@@ -222,7 +255,11 @@
           "properties": {
             "slide": { "const": "t4" },
             "required": { "const": true },
-            "minimum_score": { "type": "number", "minimum": 1 }
+            "minimum_score": {
+              "description": "Points for the answer itself. Hint penalties do not count here, only in minimum_ratio",
+              "type": "number",
+              "minimum": 1
+            }
           }
         }
       }
