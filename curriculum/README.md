@@ -87,7 +87,7 @@ curriculum/
 
 ## ⚡ 6 Invariants
 
-The JSON Schemas and `scripts/self_check.py` enforce them.
+Between them, the JSON Schemas and `scripts/self_check.py` enforce these rules.
 
 1. **Exact Slide Count**: Each lesson must contain exactly 8 slides (`l1` to `l4`, `t1` to `t4`).
 2. **Fixed Progression Order**: `L1 Hook → L2 Model → L3 Practice → L4 Transfer → T1 Recognize → T2 Apply → T3 Diagnose → T4 Production Decision`.

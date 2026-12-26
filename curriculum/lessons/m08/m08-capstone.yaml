@@ -208,7 +208,7 @@ slides:
         - id: "context_not_truncated"
           text: "The assistant remembered time slots that it had never read out."
         - id: "aggressive_energy_vad_without_phoneme_classifier"
-          text: "A VAD that measures only loudness took the cough for a spoken command."
+          text: "A VAD that measures only loudness took the cough for speech."
       answer: "aggressive_energy_vad_without_phoneme_classifier"
       scoring:
         max_points: 1

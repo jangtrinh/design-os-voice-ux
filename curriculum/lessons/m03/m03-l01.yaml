@@ -235,7 +235,7 @@ slides:
       type: single_choice
       options:
         - id: "hybrid_semantic_vad_plus_dynamic_hangtime"
-          text: "A neural VAD that also checks the grammar, with a hangtime that adapts."
+          text: "A neural VAD plus a check of the grammar, with a hangtime that adapts."
         - id: "short_fixed_hangtime"
           text: "A fixed 250 ms hangtime for every caller, so that each reply starts sooner."
         - id: "long_fixed_hangtime"

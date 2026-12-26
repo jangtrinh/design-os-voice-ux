@@ -246,6 +246,8 @@ class SelfCheckTest(unittest.TestCase):
             ("verb: explain", "verb: architect", "objective verb 'architect'"),
             ("verb: explain", "verb: tun", "objective verb 'tun'"),
             ("verb: explain", 'verb: ""', "objective verb ''"),
+            ("verb: explain", "verb: 'explain\", \"apply'", "objective verb"),
+            ("  objectives:\n", "  goals:\n", "objective verb ''"),
         ):
             with self.subTest(new):
                 (self.repo / LESSON).write_text(text, encoding="utf-8")
@@ -261,6 +263,7 @@ class SelfCheckTest(unittest.TestCase):
             ("          tier: 2\n", "          tier: 1\n"),
             (re.search(r" {10}text: .*Target is .*\n", text).group(), '          text: ""\n'),
             ("      hints:\n", "      tips:\n"),
+            (second, second + second.replace("h2", "h3").replace("text: ", "text: null # ")),
         ):
             with self.subTest(new):
                 (self.repo / LESSON).write_text(text, encoding="utf-8")
@@ -279,6 +282,10 @@ class SelfCheckTest(unittest.TestCase):
             (options.group(1), "".join(listed[-4:]), "needs at least 3 options"),
             (wrong, right, "each with its own id"),
             (listed[1], '          text: ""\n', "each with its own id and a text"),
+            (listed[1], "          text: null\n", "each with its own id and a text"),
+            (wrong, '        - id: ""\n', "each with its own id and a text"),
+            ("      options:\n", "      options: |\n", "needs at least 3 options"),
+            (options.group(1), "        list:\n" + re.sub("(?m)^", "  ", options.group(1)), "needs at least 3 options"),
             (right, right.replace("sub_100ms", "sub_100ms_or_so"), "the answer 'sub_100ms' is not one of"),
             ('      answer: "sub_100ms"\n', "", "the answer None is not one of"),
         ):
@@ -287,12 +294,22 @@ class SelfCheckTest(unittest.TestCase):
                 self.edit(LESSON, old, new)
                 self.assert_red("m03-l02.yaml t1: ", expected)
 
-    def test_question_of_an_unknown_type_still_needs_options(self):
-        text = (self.repo / LESSON).read_text(encoding="utf-8")
-        options = re.search(r"      options:\n(?: {8}.*\n)+", text).group()
-        self.edit(LESSON, options, "")
+    def test_question_of_an_unknown_type(self):
         self.edit(LESSON, "type: single_choice", "type: single-choice")
-        self.assert_red("m03-l02.yaml t1: needs at least 3 options")
+        self.assert_red("m03-l02.yaml t1: question type 'single-choice' is not one of")
+
+    def test_question_types_that_need_no_options(self):
+        lesson = (self.repo / LESSON).read_text(encoding="utf-8")
+        options = re.search(r"      options:\n(?: {8}.*\n)+", lesson).group()
+        self.edit(LESSON, "type: single_choice\n" + options, "type: reorder\n")
+        result = self.run_check()
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
+
+    def test_slide_in_the_wrong_phase(self):
+        for slide, right, wrong in (("l1", "learn", "test"), ("t1", "test", "learn")):
+            with self.subTest(slide):
+                self.edit(LESSON, f"- id: {slide}\n    phase: {right}", f"- id: {slide}\n    phase: {wrong}")
+                self.assert_red(f"m03-l02.yaml {slide}: phase is {wrong!r}, expected {right!r}")
 
     def test_wrong_answer_that_cannot_be_retried(self):
         text = (self.repo / LESSON).read_text(encoding="utf-8")
@@ -322,7 +339,11 @@ class SelfCheckTest(unittest.TestCase):
     def test_lesson_yaml_may_quote_and_comment(self):
         self.edit(LESSON, "  - id: l1\n", '  - id: "l1"  # first\n')
         self.edit(LESSON, "widget: barge-in-simulator", "widget: 'barge-in-simulator'  # stops speech")
+        self.edit(LESSON, '"sub_100ms"', '"case #1"  # the "short" one')
         self.edit(LESSON, "from: feedback_incorrect, event: RETRY, to: active", "from: 'feedback_incorrect', event: RETRY, to: \"active\"")
+        for rel in ("curriculum/curriculum.yaml", "curriculum/widgets/widget-registry.yaml"):
+            path = self.repo / rel
+            path.write_text(re.sub(r"(?m)^(?= *- id:)", "# next\n", path.read_text(encoding="utf-8")), encoding="utf-8")
         result = self.run_check()
         self.assertEqual((result.returncode, result.stderr), (0, ""))
 

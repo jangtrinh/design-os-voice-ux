@@ -35,13 +35,13 @@
     },
     "hint": {
       "type": "object",
-      "required": ["id", "tier", "text"],
+      "required": ["id", "tier", "trigger", "text", "penalty"],
       "properties": {
         "id": { "type": "string" },
         "tier": { "type": "integer" },
         "trigger": { "type": "object" },
         "text": { "type": "string", "minLength": 1 },
-        "penalty": { "type": "number", "default": 0.0 }
+        "penalty": { "type": "number", "minimum": 0 }
       }
     },
     "slide": {
